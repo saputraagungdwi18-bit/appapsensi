@@ -65,6 +65,7 @@
             <span class="font-label text-label-md">GPS Diperoleh</span>
           </div>
         </div>
+        <p id="debug-ear" class="font-label text-label-md text-light-on-surface-muted tabular-nums">EAR: —</p>
         <article class="bg-light-surface border border-light-border rounded-lg p-gutter-md flex items-center gap-gutter-md">
           <div class="w-10 h-10 rounded-md bg-primary-soft flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-primary text-[22px]">visibility</span>
@@ -114,7 +115,7 @@
     document.getElementById('label-sukses').textContent = mode === 'checkin' ? 'Check-In Berhasil' : 'Check-Out Berhasil';
 
     let lokasi = null, videoStream = null, deskriptorReferensi = null;
-    let loopDeteksi = null, bufferJarak = [], pelacakKedip = null;
+    let loopDeteksi = null, bufferJarak = [], pelacakKedip = null, pelacakAktif = false;
     const JUMLAH_SAMPEL = 5;
 
     function tampilkanState(nama) {
@@ -166,6 +167,7 @@
 
         bufferJarak = [];
         pelacakKedip = buatPelacakKedip();
+        pelacakAktif = false;
         setInstruksi('Posisikan wajah di dalam oval, lalu berkedip satu kali');
         loopDeteksi = setInterval(langkahDeteksi, 250);
       } catch (e) {
@@ -187,8 +189,13 @@
       const jarak = jarakWajah(d.descriptor, deskriptorReferensi);
       bufferJarak.push(jarak);
       if (bufferJarak.length > JUMLAH_SAMPEL) bufferJarak.shift();
-      const sudahBerkedip = pelacakKedip.update(rataEAR(d));
+      const ear = rataEAR(d);
+      document.getElementById('debug-ear').textContent = 'EAR: ' + ear.toFixed(3);
       const rata = bufferJarak.reduce((a, b) => a + b, 0) / bufferJarak.length;
+
+      // Pelacak kedipan hanya jalan setelah wajah benar-benar cocok
+      if (bufferJarak.length >= JUMLAH_SAMPEL && rata <= FACE.AMBANG_COCOK) pelacakAktif = true;
+      const sudahBerkedip = pelacakAktif ? pelacakKedip.update(ear) : false;
 
       if (bufferJarak.length < JUMLAH_SAMPEL) {
         setInstruksi('Mencocokkan wajah…');
@@ -224,7 +231,7 @@
 
       const payload = {
         lat: lokasi.lat, lng: lokasi.lng, fotoBase64: foto,
-        jarakWajah: Number(rataJarak.toFixed(4)), kedip: true
+        jarakWajah: Number(rataJarak.toFixed(4)), kedip: pelacakKedip.sudahBerkedip()
       };
       const res = await api(mode === 'checkin' ? 'absensi.checkin' : 'absensi.checkout', payload);
 

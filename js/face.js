@@ -9,8 +9,9 @@
  */
 const FACE = {
   AMBANG_COCOK: 0.5,      // jarak Euclidean di bawah ini = wajah sama (standar face-api.js)
-  EAR_TUTUP: 0.21,        // Eye Aspect Ratio di bawah ini = mata tertutup
-  EAR_BUKA: 0.25,         // di atas ini = mata terbuka kembali
+  EAR_TUTUP: 0.20,        // Eye Aspect Ratio di bawah ini = mata tertutup
+  EAR_BUKA: 0.26,         // di atas ini = mata terbuka kembali (celah histeresis mengurangi salah deteksi)
+  MIN_FRAME_TUTUP: 3,     // mata harus tertutup minimal beberapa frame berturut-turut
   MIN_FRAME_COCOK: 5,     // jumlah frame cocok berturut-turut sebelum dinyatakan valid
   _siap: null
 };
@@ -87,7 +88,7 @@ function buatPelacakKedip() {
     update(ear) {
       if (ear < FACE.EAR_TUTUP) frameTertutup++;
       else {
-        if (frameTertutup >= 2 && ear > FACE.EAR_BUKA) kedipTerdeteksi = true;
+        if (frameTertutup >= FACE.MIN_FRAME_TUTUP && ear > FACE.EAR_BUKA) kedipTerdeteksi = true;
         frameTertutup = 0;
       }
       return kedipTerdeteksi;
