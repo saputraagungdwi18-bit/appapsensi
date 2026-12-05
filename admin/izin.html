@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Verifikasi Izin — APPSENSI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../js/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link href="../css/style.css" rel="stylesheet">
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/admin-akun.js"></script>
+  <script src="../js/admin-shell.js"></script>
+  <script src="../js/izin-verifikasi.js"></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row pb-20 lg:pb-0">
+    <aside class="hidden lg:flex w-60 shrink-0 min-h-screen bg-navy text-on-navy flex-col justify-between py-gutter-lg">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-sm px-gutter-lg">
+          <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">verified_user</span></div>
+          <div class="flex flex-col"><span class="font-headline text-headline-sm text-on-navy">APPSENSI</span><span class="font-label text-label-md text-navy-muted">Admin &amp; TU</span></div>
+        </div>
+        <nav class="flex flex-col gap-1"></nav>
+      </div>
+      <div class="px-gutter-lg pt-gutter-md border-t border-dark-border flex flex-col gap-1">
+        <span id="nama-admin" class="font-label text-label-lg text-on-navy">—</span>
+        <button id="btn-logout" class="text-left font-label text-label-md text-navy-muted hover:text-on-navy">Keluar</button>
+      </div>
+    </aside>
+
+    <nav aria-label="Navigasi admin"></nav>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-light-background border-b border-light-border px-gutter-xl py-gutter-lg">
+        <h1 class="font-headline text-headline-lg">Verifikasi Izin &amp; Sakit</h1>
+        <p class="font-label text-label-md text-light-on-surface-muted">Tinjau pengajuan siswa dan lihat lampiran yang diunggah.</p>
+      </header>
+      <main class="flex-1 p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <section class="lg:col-span-5 flex flex-col gap-gutter-md">
+          <div class="flex gap-1 bg-light-surface-muted rounded-full p-1 w-fit" id="tab-status">
+            <button data-status="Menunggu" class="px-4 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md">Menunggu</button>
+            <button data-status="Disetujui" class="px-4 py-1.5 rounded-full text-light-on-surface-muted font-label text-label-md">Disetujui</button>
+            <button data-status="Ditolak" class="px-4 py-1.5 rounded-full text-light-on-surface-muted font-label text-label-md">Ditolak</button>
+          </div>
+          <div id="daftar-izin" class="flex flex-col gap-gutter-sm"></div>
+        </section>
+        <section id="panel-detail" class="lg:col-span-7 bg-light-background border border-light-border rounded-lg p-gutter-lg card-shadow"></section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const profil = wajibLogin(['admin']);
+    adminShell('izin');
+    document.getElementById('btn-logout').addEventListener('click', () => aksiKeluar());
+    if (profil) {
+      document.getElementById('nama-admin').textContent = profil.nama;
+      initVerifikasiIzin({
+        daftarEl: document.getElementById('daftar-izin'),
+        detailEl: document.getElementById('panel-detail'),
+        tabEl: document.getElementById('tab-status'),
+        statusAwal: 'Menunggu'
+      });
+    }
+  </script>
+</body></html>

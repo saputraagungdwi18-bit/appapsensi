@@ -10,6 +10,8 @@
   <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/admin-akun.js"></script>
+  <script src="../js/admin-shell.js"></script>
+  <script src="../js/admin-akun.js"></script>
   <style>.admin-nav-active{background-color:rgba(79,70,229,.15);border-left:3px solid #4F46E5;}</style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
@@ -105,6 +107,7 @@
 
   <script>
     const profil = wajibLogin(['admin']);
+    adminShell('guru');
     let semua = [], usernameEdit = null;
 
     async function muat() {
@@ -229,7 +232,6 @@
 
     document.getElementById('cari').addEventListener('input', render);
     document.getElementById('btn-logout').addEventListener('click', async () => { aksiKeluar(); });
-    document.getElementById('btn-logout-mobile').addEventListener('click', async () => { aksiKeluar(); });
     (function () {
       const halaman = location.pathname.split('/').pop().replace('.html', '');
       document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === halaman) a.classList.add('text-primary'); });

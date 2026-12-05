@@ -36,3 +36,6 @@
   nav, aside, header button, .no-print { display: none !important; }
   body { background: #fff !important; }
 }
+
+/* Menu aktif sidebar admin (dipakai admin-shell.js) */
+.admin-nav-active { background-color: rgba(79, 70, 229, 0.15); border-left: 3px solid #4F46E5; }

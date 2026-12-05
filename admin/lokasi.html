@@ -9,6 +9,8 @@
   <link href="../css/style.css" rel="stylesheet">
   <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
+  <script src="../js/admin-akun.js"></script>
+  <script src="../js/admin-shell.js"></script>
   <style>.admin-nav-active{background-color:rgba(79,70,229,.15);border-left:3px solid #4F46E5;}</style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
@@ -71,6 +73,7 @@
 
   <script>
     const profil = wajibLogin(['admin']);
+    adminShell('lokasi');
     let semuaLokasi = [];
 
     document.getElementById('l-radius').addEventListener('input', function () {

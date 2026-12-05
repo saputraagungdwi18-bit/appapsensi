@@ -11,6 +11,8 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
+  <script src="../js/admin-akun.js"></script>
+  <script src="../js/admin-shell.js"></script>
   <style>.admin-nav-active{background-color:rgba(79,70,229,.15);border-left:3px solid #4F46E5;}</style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
@@ -71,6 +73,7 @@
 
   <script>
     const profil = wajibLogin(['admin', 'guru']);
+    adminShell('laporan');
     let chartBar, chartDonut, baris = [];
     const BADGE = { Hadir: 'bg-hadir-bg text-hadir-text', Izin: 'bg-izin-bg text-izin-text', Sakit: 'bg-sakit-bg text-sakit-text', Alpa: 'bg-alpa-bg text-alpa-text' };
 
