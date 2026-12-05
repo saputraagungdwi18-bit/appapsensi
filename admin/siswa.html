@@ -102,7 +102,7 @@
           <td class="px-gutter-md py-2.5 font-label text-label-lg">${s.nama}</td>
           <td class="px-gutter-md py-2.5">${s.kelas}</td>
           <td class="px-gutter-md py-2.5"><span class="px-2.5 py-0.5 rounded-full font-label text-label-md ${s.aktif ? 'bg-hadir-bg text-hadir-text' : 'bg-pending-bg text-pending-text'}">${s.aktif ? 'Aktif' : 'Nonaktif'}</span></td>
-          <td class="px-gutter-md py-2.5 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+          <td class="px-gutter-md py-2.5">
             <button onclick="editSiswa('${s.nis}')" class="text-primary"><span class="material-symbols-outlined text-[20px]">edit</span></button>
             <button onclick="hapusSiswa('${s.nis}')" class="text-danger"><span class="material-symbols-outlined text-[20px]">delete</span></button>
           </td>
@@ -120,18 +120,19 @@
     document.getElementById('btn-batal-modal').addEventListener('click', tutupModal);
 
     window.editSiswa = function (nis) {
-      const s = semuaSiswa.find(x => x.nis === nis);
-      document.getElementById('f-nis').value = s.nis; document.getElementById('f-nis').disabled = true;
+      const s = semuaSiswa.find(x => String(x.nis) === String(nis));
+      if (!s) { tampilkanToast('Data siswa tidak ditemukan. Muat ulang halaman.', 'error'); return; }
+      document.getElementById('f-nis').value = String(s.nis); document.getElementById('f-nis').disabled = true;
       document.getElementById('f-nama').value = s.nama;
       document.getElementById('f-kelas').value = s.kelas;
-      document.getElementById('f-email').value = s.email;
+      document.getElementById('f-email').value = s.email || '';
       document.getElementById('f-aktif').checked = !!s.aktif;
       document.getElementById('siswa-nis-asli').value = nis;
       bukaModal('Edit Siswa');
     };
     window.hapusSiswa = async function (nis) {
       if (!confirm('Hapus data siswa ' + nis + '?')) return;
-      const res = await api('siswa.delete', { nis });
+      const res = await api('siswa.delete', { nis: String(nis) });
       tampilkanToast(res.message, res.success ? 'success' : 'error');
       if (res.success) muat();
     };
