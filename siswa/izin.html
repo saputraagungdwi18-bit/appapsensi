@@ -128,7 +128,7 @@
     }
 
     document.getElementById('btn-logout').addEventListener('click', async (e) => {
-      e.preventDefault(); await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html';
+      e.preventDefault(); aksiKeluar();
     });
 
     if (profil) { document.getElementById('label-kelas').textContent = profil.kelas || ''; muatRiwayatSaya(); }

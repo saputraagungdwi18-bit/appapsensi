@@ -105,15 +105,20 @@ function formGantiSandi(idLogin, nama, onSimpan) {
     <p class="font-label text-label-md text-light-on-surface-muted mb-gutter-md">${esc(nama)} · ID ${esc(idLogin)}</p>
     <label class="flex flex-col gap-1">
       <span class="flex justify-between font-label text-label-lg">Kata sandi baru * <span class="text-label-md text-light-on-surface-muted font-normal">min. 8 karakter, huruf + angka</span></span>
-      <input id="gs-baru" type="password" class="h-10 px-3 rounded border border-light-border">
+      <div class="relative"><input id="gs-baru" type="password" class="w-full h-10 pl-3 pr-10 rounded border border-light-border"><button type="button" data-mata="gs-baru" class="absolute right-2 top-2 text-light-on-surface-muted"><span class="material-symbols-outlined text-[20px]">visibility</span></button></div>
     </label>
     <label class="flex flex-col gap-1 mt-gutter-md">
       <span class="font-label text-label-lg">Ulangi kata sandi baru *</span>
-      <input id="gs-ulang" type="password" class="h-10 px-3 rounded border border-light-border">
+      <div class="relative"><input id="gs-ulang" type="password" class="w-full h-10 pl-3 pr-10 rounded border border-light-border"><button type="button" data-mata="gs-ulang" class="absolute right-2 top-2 text-light-on-surface-muted"><span class="material-symbols-outlined text-[20px]">visibility</span></button></div>
     </label>
     <p id="gs-err" class="hidden mt-2 font-label text-label-md text-on-danger-soft bg-danger-soft rounded px-3 py-2"></p>
     <button type="button" id="gs-simpan" class="w-full h-11 rounded-md bg-primary text-on-primary font-label text-label-lg mt-gutter-md">Simpan Kata Sandi</button>
     <p class="font-label text-label-md text-light-on-surface-muted mt-gutter-md">ⓘ Setelah diganti, perangkat lain yang sedang masuk akan keluar otomatis.</p>`);
+  box.querySelectorAll('[data-mata]').forEach(b => b.addEventListener('click', () => {
+    const inp = box.querySelector('#' + b.dataset.mata);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    b.querySelector('span').textContent = inp.type === 'password' ? 'visibility' : 'visibility_off';
+  }));
   const err = box.querySelector('#gs-err');
   const tampilErr = m => { err.textContent = m; err.classList.remove('hidden'); };
   box.querySelector('#gs-simpan').addEventListener('click', async () => {

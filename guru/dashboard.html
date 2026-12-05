@@ -85,7 +85,7 @@
         </tr>`).join('') || '<tr><td colspan="4" class="px-gutter-md py-6 text-center text-light-on-surface-muted">Belum ada data.</td></tr>';
     }
 
-    document.getElementById('btn-logout').addEventListener('click', async () => { await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html'; });
+    document.getElementById('btn-logout').addEventListener('click', async () => { aksiKeluar(); });
 
     if (profil) {
       document.getElementById('nama-guru').textContent = profil.nama;

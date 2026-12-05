@@ -108,7 +108,7 @@
     });
 
     document.getElementById('btn-logout').addEventListener('click', async (e) => {
-      e.preventDefault(); await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html';
+      e.preventDefault(); aksiKeluar();
     });
 
     (async function muat() {

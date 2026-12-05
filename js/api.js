@@ -118,3 +118,29 @@ function ambilLokasiGPS() {
     );
   });
 }
+
+
+// Keluar dengan konfirmasi terlebih dahulu (dipakai semua tombol Keluar)
+function aksiKeluar() {
+  const ov = document.createElement('div');
+  ov.className = 'fixed inset-0 bg-slate-900/50 z-[60] flex items-center justify-center p-5';
+  ov.innerHTML = `
+    <div class="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+      <div class="w-12 h-12 rounded-full bg-indigo-50 flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-indigo-600" style="font-size:24px">logout</span>
+      </div>
+      <h2 class="text-lg font-semibold text-slate-800">Keluar dari aplikasi?</h2>
+      <p class="text-sm text-slate-500 mt-2">Anda perlu masuk kembali untuk mengakses akun ini.</p>
+      <div class="flex justify-end gap-3 mt-6">
+        <button type="button" data-batal class="h-10 px-4 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50">Batal</button>
+        <button type="button" data-ok class="h-10 px-4 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">Ya, keluar</button>
+      </div>
+    </div>`;
+  document.body.appendChild(ov);
+  ov.querySelector('[data-batal]').addEventListener('click', () => ov.remove());
+  ov.querySelector('[data-ok]').addEventListener('click', async () => {
+    await api('auth.logout', {});
+    Sesi.hapus();
+    location.href = pathKeLogin_();
+  });
+}

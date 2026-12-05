@@ -68,7 +68,7 @@
 
   <script>
     const profil = wajibLogin(['admin']);
-    document.getElementById('btn-logout').addEventListener('click', async () => { await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html'; });
+    document.getElementById('btn-logout').addEventListener('click', async () => { aksiKeluar(); });
 
     (async function muat() {
       if (!profil) return;
@@ -115,7 +115,7 @@
       });
       const keluar = document.getElementById('btn-logout-mobile');
       if (keluar) keluar.addEventListener('click', async () => {
-        await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html';
+        aksiKeluar();
       });
     })();
   </script>

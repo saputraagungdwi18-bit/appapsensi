@@ -93,7 +93,7 @@
       <label class="flex flex-col gap-1"><span class="font-label text-label-lg">Kelas / Jurusan <span class="text-danger">*</span></span><input id="f-kelas" required placeholder="contoh: XI IPA 2" class="h-10 px-3 rounded-md border border-light-border bg-light-surface"></label>
       <label class="flex flex-col gap-1"><span class="font-label text-label-lg">Periode</span><input id="f-periode" placeholder="contoh: Ganjil 2026/2027" class="h-10 px-3 rounded-md border border-light-border bg-light-surface"></label>
       <div class="flex flex-col gap-2 border border-light-border rounded-lg p-gutter-md">
-        <span class="font-label text-label-lg">Foto Wajah Presensi <span class="text-danger">*</span></span>
+        <span class="font-label text-label-lg">Foto Wajah Presensi <span class="font-normal text-light-on-surface-muted">Opsional</span></span>
         <span class="font-label text-label-md text-light-on-surface-muted">Foto wajah depan, satu orang, cahaya cukup. Dipakai untuk verifikasi absensi siswa.</span>
         <input id="f-foto" type="file" accept="image/jpeg,image/png" class="text-label-md">
         <img id="pratinjau" class="hidden w-24 h-24 rounded-full object-cover border border-light-border" alt="Pratinjau wajah">
@@ -148,7 +148,7 @@
               <button data-aksi="hapus" data-nis="${esc(s.nis)}" class="text-danger" title="Hapus"><span class="material-symbols-outlined text-[20px]">delete</span></button>
             </div>
           </td>
-        </tr>`).join('') || '<tr><td colspan="5" class="px-gutter-md py-8 text-center text-light-on-surface-muted">Belum ada data siswa.</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="5" class="px-gutter-md py-8 text-center text-light-on-surface-muted">' + (semua.length ? 'Tidak ada data yang cocok dengan pencarian.' : 'Belum ada data siswa.') + '</td></tr>';
       document.getElementById('jumlah').textContent = 'Menampilkan ' + daftar.length + ' dari ' + semua.length + ' data';
     }
 
@@ -203,7 +203,7 @@
       descriptorBaru = null;
       document.getElementById('pratinjau').classList.add('hidden');
       document.getElementById('f-foto').value = '';
-      setStatusWajah(s ? (s.punyaWajah ? 'Wajah sudah terdaftar. Unggah foto baru hanya jika ingin menggantinya.' : 'Wajah belum terdaftar. Unggah foto agar siswa bisa absen.') : 'Belum ada foto.');
+      setStatusWajah(s ? (s.punyaWajah ? 'Wajah sudah terdaftar. Unggah foto baru hanya jika ingin menggantinya.' : 'Wajah belum terdaftar. Siswa belum bisa absen sebelum foto diunggah.') : 'Opsional. Siswa belum bisa absen sebelum foto wajah diunggah.');
       document.getElementById('f-angkatan').value = s && s.angkatan ? s.angkatan : new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date());
       document.getElementById('f-periode').value = s && s.periode ? s.periode : periodeSaatIni();
       document.getElementById('judul-form').textContent = s ? 'Edit Peserta' : 'Tambah Peserta';
@@ -228,11 +228,6 @@
 
     document.getElementById('form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const sudahPunyaWajah = nisEdit && (semua.find(x => String(x.nis) === nisEdit) || {}).punyaWajah;
-      if (!descriptorBaru && !sudahPunyaWajah) {
-        tampilkanToast('Unggah foto wajah terlebih dahulu agar siswa bisa absen.', 'error');
-        return;
-      }
       const res = await api('siswa.save', {
         nis: nisEdit || document.getElementById('f-nis').value.trim(),
         nama: document.getElementById('f-nama').value.trim(),
@@ -244,6 +239,7 @@
         aktif: true
       });
       if (!res.success) { tampilkanToast(res.message, 'error'); return; }
+      document.getElementById('cari').value = '';
       tutupForm();
       if (res.data.sandiSementara) {
         tampilkanAkunBaru('Akun baru dibuat', [{ nama: res.data.nama, idLogin: res.data.idLogin, sandi: res.data.sandiSementara }]);
@@ -283,8 +279,8 @@
 
     // ---- Lainnya ------------------------------------------------------
     document.getElementById('cari').addEventListener('input', render);
-    document.getElementById('btn-logout').addEventListener('click', async () => { await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html'; });
-    document.getElementById('btn-logout-mobile').addEventListener('click', async () => { await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html'; });
+    document.getElementById('btn-logout').addEventListener('click', async () => { aksiKeluar(); });
+    document.getElementById('btn-logout-mobile').addEventListener('click', async () => { aksiKeluar(); });
     (function () {
       const halaman = location.pathname.split('/').pop().replace('.html', '');
       document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === halaman) a.classList.add('text-primary'); });

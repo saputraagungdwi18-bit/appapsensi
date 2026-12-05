@@ -114,7 +114,7 @@
     });
     document.getElementById('btn-export-pdf').addEventListener('click', () => window.print());
 
-    document.getElementById('btn-logout').addEventListener('click', async () => { await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html'; });
+    document.getElementById('btn-logout').addEventListener('click', async () => { aksiKeluar(); });
     if (profil) { document.getElementById('nama-admin').textContent = profil.nama; muat(); }
   </script>
 
@@ -136,7 +136,7 @@
       });
       const keluar = document.getElementById('btn-logout-mobile');
       if (keluar) keluar.addEventListener('click', async () => {
-        await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html';
+        aksiKeluar();
       });
     })();
   </script>

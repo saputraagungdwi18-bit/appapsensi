@@ -134,7 +134,7 @@
               <button data-aksi="hapus" data-id="${esc(g.username)}" class="text-danger" title="Hapus"><span class="material-symbols-outlined text-[20px]">delete</span></button>
             </div>
           </td>
-        </tr>`).join('') || '<tr><td colspan="5" class="px-gutter-md py-8 text-center text-light-on-surface-muted">Belum ada akun guru. Klik "Tambah Guru".</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="5" class="px-gutter-md py-8 text-center text-light-on-surface-muted">' + (semua.length ? 'Tidak ada data yang cocok dengan pencarian.' : 'Belum ada akun guru. Klik "Tambah Guru".') + '</td></tr>';
       document.getElementById('jumlah').textContent = 'Menampilkan ' + daftar.length + ' dari ' + semua.length + ' data';
     }
 
@@ -190,6 +190,7 @@
         aktif: document.getElementById('f-aktif').checked
       });
       if (!res.success) { tampilkanToast(res.message, 'error'); return; }
+      document.getElementById('cari').value = '';
       tutupForm();
       if (res.data.sandiSementara) {
         tampilkanAkunBaru('Akun baru dibuat', [{ nama: res.data.nama, idLogin: res.data.idLogin, sandi: res.data.sandiSementara }]);
@@ -227,8 +228,8 @@
     });
 
     document.getElementById('cari').addEventListener('input', render);
-    document.getElementById('btn-logout').addEventListener('click', async () => { await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html'; });
-    document.getElementById('btn-logout-mobile').addEventListener('click', async () => { await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html'; });
+    document.getElementById('btn-logout').addEventListener('click', async () => { aksiKeluar(); });
+    document.getElementById('btn-logout-mobile').addEventListener('click', async () => { aksiKeluar(); });
     (function () {
       const halaman = location.pathname.split('/').pop().replace('.html', '');
       document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === halaman) a.classList.add('text-primary'); });

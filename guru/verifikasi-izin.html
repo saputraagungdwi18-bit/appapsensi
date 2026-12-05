@@ -98,7 +98,7 @@
       statusAktif = btn.dataset.status;
       muatDaftar();
     });
-    document.getElementById('btn-logout').addEventListener('click', async () => { await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html'; });
+    document.getElementById('btn-logout').addEventListener('click', async () => { aksiKeluar(); });
 
     if (profil) { document.getElementById('nama-guru').textContent = profil.nama; muatDaftar(); }
   </script>

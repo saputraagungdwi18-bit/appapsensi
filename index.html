@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Login — APPSENSI</title>
+  <title>Masuk — APPSENSI</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#4F46E5">
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -12,61 +12,56 @@
   <script src="./js/config.js"></script>
   <script src="./js/api.js"></script>
 </head>
-<body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <main class="min-h-screen flex flex-col items-center justify-center px-gutter-md py-gutter-xl">
-    <div class="w-full max-w-sm flex flex-col items-center gap-gutter-xl">
-      <header class="flex flex-col items-center text-center gap-gutter-sm">
-        <div class="w-14 h-14 rounded-lg bg-primary flex items-center justify-center card-shadow">
-          <span class="material-symbols-outlined text-on-primary text-[28px]">verified_user</span>
-        </div>
-        <div class="flex flex-col gap-0.5">
-          <h1 class="font-headline text-headline-lg text-light-on-surface tracking-tight">APPSENSI</h1>
-          <p class="font-label text-label-md text-light-on-surface-muted">Absensi GPS &amp; Verifikasi Wajah Sekolah</p>
-        </div>
-      </header>
-
-      <section class="w-full bg-light-background border border-light-border rounded-lg p-gutter-xl card-shadow flex flex-col gap-gutter-lg">
-        <div class="flex flex-col gap-1">
-          <h2 class="font-headline text-headline-md text-light-on-surface">Masuk ke Akun</h2>
-          <p class="font-body text-body-md text-light-on-surface-muted">Gunakan Email/Username sekolah atau NIS terdaftar.</p>
-        </div>
-
-        <form id="login-form" class="flex flex-col gap-gutter-md">
-          <label class="flex flex-col gap-1.5">
-            <span class="font-label text-label-lg text-light-on-surface">Email, Username, atau NIS</span>
-            <div class="relative flex items-center">
-              <span aria-hidden="true" class="material-symbols-outlined text-[20px] text-light-on-surface-muted absolute left-3.5 pointer-events-none">person</span>
-              <input id="input-username" type="text" required placeholder="contoh: 20260418 atau admin" class="w-full h-12 pl-11 pr-3 rounded border border-light-border bg-light-background text-body-lg text-light-on-surface placeholder:text-light-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none tabular-nums">
-            </div>
-          </label>
-
-          <label class="flex flex-col gap-1.5">
-            <span class="font-label text-label-lg text-light-on-surface">Kata Sandi</span>
-            <div class="relative flex items-center">
-              <span aria-hidden="true" class="material-symbols-outlined text-[20px] text-light-on-surface-muted absolute left-3.5 pointer-events-none">lock</span>
-              <input id="input-password" type="password" required placeholder="Masukkan kata sandi" class="w-full h-12 pl-11 pr-11 rounded border border-light-border bg-light-background text-body-lg text-light-on-surface placeholder:text-light-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
-              <button type="button" aria-label="Toggle password visibility" onclick="var p=document.getElementById('input-password'); p.type = p.type === 'password' ? 'text' : 'password';" class="absolute right-3 text-light-on-surface-muted hover:text-light-on-surface rounded-sm p-1">
-                <span class="material-symbols-outlined text-[20px]">visibility</span>
-              </button>
-            </div>
-          </label>
-
-          <p id="login-error" class="hidden text-label-md font-label text-on-danger-soft bg-danger-soft rounded px-3 py-2"></p>
-
-          <button id="btn-login" type="submit" class="w-full h-12 rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-95 transition-opacity duration-state-change flex items-center justify-center gap-gutter-sm">
-            <span>Masuk Sekarang</span>
-          </button>
-        </form>
-      </section>
-
-      <p class="font-label text-label-md text-light-on-surface-muted text-center">
-        Siswa: username default = NIS, password awal = NIS (wajib diganti).
-      </p>
+<body class="font-body antialiased min-h-screen bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-500 flex items-center justify-center p-5">
+  <main class="w-full max-w-sm">
+    <div class="flex flex-col items-center text-center text-white mb-7">
+      <div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center shadow-lg ring-1 ring-white/30">
+        <span class="material-symbols-outlined text-[34px]">verified_user</span>
+      </div>
+      <h1 class="mt-4 font-semibold text-2xl tracking-tight">APPSENSI</h1>
+      <p class="text-sm text-white/80 mt-1">Absensi GPS &amp; Verifikasi Wajah</p>
     </div>
+
+    <section class="bg-white rounded-3xl shadow-2xl shadow-indigo-950/30 p-7">
+      <div class="mb-6">
+        <h2 class="text-xl font-semibold text-slate-800">Selamat Datang</h2>
+        <p class="text-sm text-slate-500 mt-1">Masuk dengan NIS atau username Anda.</p>
+      </div>
+
+      <form id="login-form" class="flex flex-col gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-sm font-medium text-slate-700">NIS / Username</span>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-slate-400">person</span>
+            <input id="input-username" type="text" required autocomplete="username" placeholder="Masukkan NIS atau username"
+              class="w-full h-12 pl-11 pr-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 focus:outline-none transition">
+          </div>
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="text-sm font-medium text-slate-700">Kata Sandi</span>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-slate-400">lock</span>
+            <input id="input-password" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi"
+              class="w-full h-12 pl-11 pr-12 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 focus:outline-none transition">
+            <button type="button" id="btn-lihat" aria-label="Tampilkan kata sandi" class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-indigo-600">
+              <span class="material-symbols-outlined text-[20px]">visibility</span>
+            </button>
+          </div>
+        </label>
+
+        <p id="login-error" class="hidden text-sm text-red-700 bg-red-50 border border-red-100 rounded-xl px-4 py-3"></p>
+
+        <button id="btn-login" type="submit" class="mt-2 w-full h-12 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-semibold shadow-lg shadow-indigo-600/30 hover:opacity-95 active:scale-[0.99] transition">
+          Masuk
+        </button>
+      </form>
+    </section>
+
+    <p class="text-center text-xs text-white/70 mt-6">Hubungi Admin/TU jika lupa kata sandi.</p>
   </main>
 
   <script>
-    // Jika sudah ada sesi aktif, langsung arahkan ke dashboard sesuai peran
     (function () {
       const s = Sesi.ambil();
       if (s && s.token) arahkanSesuaiRole(s.profil.role);
@@ -77,6 +72,13 @@
       else if (role === 'guru') location.href = './guru/dashboard.html';
       else location.href = './admin/dashboard.html';
     }
+
+    document.getElementById('btn-lihat').addEventListener('click', () => {
+      const p = document.getElementById('input-password');
+      const ikon = document.querySelector('#btn-lihat span');
+      p.type = p.type === 'password' ? 'text' : 'password';
+      ikon.textContent = p.type === 'password' ? 'visibility' : 'visibility_off';
+    });
 
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -90,7 +92,7 @@
         password: document.getElementById('input-password').value
       });
 
-      btn.disabled = false; btn.textContent = 'Masuk Sekarang';
+      btn.disabled = false; btn.textContent = 'Masuk';
       if (!res.success) {
         errEl.textContent = res.message;
         errEl.classList.remove('hidden');
