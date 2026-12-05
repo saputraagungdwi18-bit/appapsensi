@@ -9,6 +9,7 @@
   <link href="../css/style.css" rel="stylesheet">
   <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
+  <script src="../js/admin-akun.js"></script>
 
   <link rel="manifest" href="../manifest.json">
   <meta name="theme-color" content="#4F46E5">
@@ -123,16 +124,19 @@
     });
 
     async function muatRiwayatSaya() {
-      const res = await api('izin.list', {});
       const box = document.getElementById('daftar-izin-saya');
-      if (!res.success) return;
-      const milikSaya = res.data.filter(r => r.nis === profil.username);
-      if (!milikSaya.length) { box.innerHTML = '<p class="font-label text-label-md text-light-on-surface-muted">Belum ada pengajuan.</p>'; return; }
+      const res = await api('izin.saya', {});
+      if (!res.success) { box.innerHTML = '<p class="font-label text-label-md text-danger">' + esc(res.message) + '</p>'; return; }
+      if (!res.data.length) { box.innerHTML = '<p class="font-label text-label-md text-light-on-surface-muted">Belum ada pengajuan.</p>'; return; }
       const WARNA = { Menunggu: 'bg-pending-bg text-pending-text', Disetujui: 'bg-hadir-bg text-hadir-text', Ditolak: 'bg-danger-soft text-on-danger-soft' };
-      box.innerHTML = milikSaya.map(r => `
-        <article class="bg-light-background border border-light-border rounded-lg p-gutter-md flex items-center justify-between gap-2">
-          <div class="flex flex-col"><span class="font-label text-label-lg">${r.tanggal} — ${r.jenis}</span><span class="font-label text-label-md text-light-on-surface-muted">${r.keterangan}</span></div>
-          <span class="px-2.5 py-0.5 rounded-full font-label text-label-md ${WARNA[r.status]||''}">${r.status}</span>
+      box.innerHTML = res.data.map(r => `
+        <article class="bg-light-background border border-light-border rounded-lg p-gutter-md flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-label text-label-lg">${esc(r.tanggal)} • ${esc(r.jenis === 'sakit' ? 'Sakit' : 'Izin')}</p>
+            <p class="font-label text-label-md text-light-on-surface-muted">${esc(r.keterangan || '-')}</p>
+            ${r.catatan ? '<p class="font-label text-label-md text-light-on-surface-muted mt-1">Catatan: ' + esc(r.catatan) + '</p>' : ''}
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full font-label text-label-md shrink-0 ${WARNA[r.status] || ''}">${esc(r.status)}</span>
         </article>`).join('');
     }
 

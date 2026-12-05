@@ -63,15 +63,7 @@ function kerangkaShell(grup, subjudul, aktif, opsi) {
         <p class="px-4 pt-5 pb-2 text-[11px] font-semibold tracking-wider text-slate-400">${g.judul}</p>
         <div class="flex flex-col gap-1">${g.item.map(itemHtml).join('')}</div>`).join('')}
     </nav>
-    <div class="p-4 border-t border-slate-100 flex items-center justify-between gap-2">
-      <div class="min-w-0">
-        <p id="nama-admin" class="text-sm font-semibold text-slate-700 truncate">${esc(profil.nama || 'Pengguna')}</p>
-        <p class="text-xs text-slate-400">${esc(subjudul)}</p>
-      </div>
-      <button id="btn-logout" type="button" class="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50" aria-label="Keluar" title="Keluar">
-        <span class="material-symbols-outlined text-[20px]">logout</span>
-      </button>
-    </div>`;
+    <div class="hidden"><span id="nama-admin"></span><button id="btn-logout" type="button"></button></div>`;
   aside.querySelector('#btn-logout').addEventListener('click', () => aksiKeluar());
 
   // ---- Drawer HP: latar gelap & tombol menu ----------------------------

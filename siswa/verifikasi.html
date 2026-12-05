@@ -269,6 +269,7 @@
       const res = await api(mode === 'checkin' ? 'absensi.checkin' : 'absensi.checkout', payload);
 
       if (!res.success) { tampilkanErr(res.message); return; }
+      bunyiBerhasil();
       setLangkah(3, 3);
       document.getElementById('jam-sukses').textContent = res.data.jam + ' WIB';
       document.getElementById('pesan-sukses').textContent = res.message;

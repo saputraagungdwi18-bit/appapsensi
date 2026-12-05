@@ -146,3 +146,27 @@ function aksiKeluar() {
     location.href = pathKeLogin_();
   });
 }
+
+
+// Bunyi "absen berhasil" (dua nada naik) + getaran di HP. Dibuat dari kode, tanpa file audio.
+function bunyiBerhasil() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AC();
+    [660, 880].forEach((f, i) => {
+      const t = ctx.currentTime + i * 0.18;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = f;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.4, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.4);
+    });
+    setTimeout(() => ctx.close(), 1000);
+  } catch (e) { /* perangkat tanpa audio */ }
+  if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
+}

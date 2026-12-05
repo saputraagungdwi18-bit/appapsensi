@@ -179,21 +179,47 @@
     // ---- Form tambah / edit ----------------------------------------
     let descriptorBaru = null;
     function setStatusWajah(teks) { document.getElementById('status-wajah').textContent = teks; }
+    let fotoBaru = null;
+    // Kecilkan foto (maks 480 px, JPEG) agar ringan disimpan dan dikirim
+    function kompresFoto(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const skala = Math.min(1, 480 / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * skala);
+            c.height = Math.round(img.height * skala);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', 0.8));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
     document.getElementById('f-foto').addEventListener('change', async (e) => {
       const file = e.target.files[0];
       descriptorBaru = null;
-      if (!file) { setStatusWajah('Belum ada foto baru.'); return; }
-      const url = URL.createObjectURL(file);
-      const pratinjau = document.getElementById('pratinjau');
-      pratinjau.src = url; pratinjau.classList.remove('hidden');
+      fotoBaru = null;
+      if (!file) { setStatusWajah(nisEdit ? 'Foto wajah tersimpan.' : 'Belum ada foto.'); return; }
       setStatusWajah('Memproses foto…');
       try {
+        const dataUrl = await kompresFoto(file);
+        const pratinjau = document.getElementById('pratinjau');
+        pratinjau.src = dataUrl;
+        pratinjau.classList.remove('hidden');
         await muatModelWajah('../models');
-        const img = new Image(); img.src = url;
+        const img = new Image();
+        img.src = dataUrl;
         await img.decode();
         const d = await deteksiWajah(img);
         if (!d) { setStatusWajah('Wajah tidak terdeteksi. Coba foto lain yang lebih jelas.'); return; }
         descriptorBaru = d.descriptor;
+        fotoBaru = dataUrl;
         setStatusWajah('Wajah terdeteksi dan siap disimpan.');
       } catch (err) {
         setStatusWajah('Gagal memproses foto: ' + err.message);
@@ -203,6 +229,7 @@
     function bukaForm(s) {
       nisEdit = s ? String(s.nis) : null;
       descriptorBaru = null;
+      fotoBaru = null;
       document.getElementById('pratinjau').classList.add('hidden');
       document.getElementById('f-foto').value = '';
       setStatusWajah(s ? (s.punyaWajah ? 'Wajah sudah terdaftar. Unggah foto baru hanya jika ingin menggantinya.' : 'Wajah belum terdaftar. Siswa belum bisa absen sebelum foto diunggah.') : 'Opsional. Siswa belum bisa absen sebelum foto wajah diunggah.');
@@ -215,6 +242,15 @@
       document.getElementById('f-email').value = s ? (s.email || '') : '';
       document.getElementById('f-kelas').value = s ? s.kelas : '';
       document.getElementById('info-sandi').classList.toggle('hidden', !!s);
+      if (s && s.punyaWajah) {
+        api('siswa.foto', { nis: String(s.nis) }).then(res => {
+          if (!res.success || nisEdit !== String(s.nis)) return;
+          const p = document.getElementById('pratinjau');
+          p.src = res.data.dataUrl;
+          p.classList.remove('hidden');
+          setStatusWajah('Foto wajah tersimpan. Unggah foto baru hanya jika ingin menggantinya.');
+        });
+      }
       const m = document.getElementById('modal-form');
       m.classList.remove('hidden'); m.classList.add('flex');
     }
@@ -238,6 +274,7 @@
         angkatan: document.getElementById('f-angkatan').value,
         periode: document.getElementById('f-periode').value.trim(),
         faceDescriptor: descriptorBaru,
+        fotoBase64: fotoBaru,
         aktif: true
       });
       if (!res.success) { tampilkanToast(res.message, 'error'); return; }
