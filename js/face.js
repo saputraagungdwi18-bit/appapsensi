@@ -56,7 +56,7 @@ function muatModelWajah(pathModel) {
 // Deteksi satu wajah pada elemen <img>/<video>/<canvas>, kembalikan deskriptor + landmark mata
 async function deteksiWajah(elemen) {
   const hasil = await faceapi
-    .detectSingleFace(elemen, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 }))
+    .detectSingleFace(elemen, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.3 }))
     .withFaceLandmarks()
     .withFaceDescriptor();
   if (!hasil) return null;

@@ -181,11 +181,16 @@
       if (video.readyState < 2) return;
       const d = await deteksiWajah(video);
       if (!d) {
-        bufferJarak = [];
-        setInstruksi('Wajah tidak terdeteksi. Pastikan wajah terlihat jelas.');
-        aktifkanTombol(false);
+        // Toleransi beberapa frame gagal sebelum mengulang proses dari awal
+        frameGagal++;
+        if (frameGagal >= 6) {
+          bufferJarak = [];
+          setInstruksi('Wajah tidak terdeteksi. Pastikan wajah terlihat jelas dan cahaya cukup.');
+          aktifkanTombol(false);
+        }
         return;
       }
+      frameGagal = 0;
       const jarak = jarakWajah(d.descriptor, deskriptorReferensi);
       bufferJarak.push(jarak);
       if (bufferJarak.length > JUMLAH_SAMPEL) bufferJarak.shift();
@@ -212,13 +217,13 @@
       }
     }
 
-    let loopAktif = false;
+    let loopAktif = false, frameGagal = 0;
     // Deteksi berjalan terus begitu selesai satu putaran, sehingga kedipan singkat tidak terlewat
     async function jalankanLoopDeteksi() {
       loopAktif = true;
       while (loopAktif) {
         try { await langkahDeteksi(); } catch (e) { /* lanjutkan putaran berikutnya */ }
-        await new Promise(r => setTimeout(r, 30));
+        await new Promise(r => setTimeout(r, 80));
       }
     }
 
