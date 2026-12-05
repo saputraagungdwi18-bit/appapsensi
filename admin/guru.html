@@ -9,6 +9,7 @@
   <link href="../css/style.css" rel="stylesheet">
   <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
+  <script src="../js/admin-akun.js"></script>
   <style>.admin-nav-active{background-color:rgba(79,70,229,.15);border-left:3px solid #4F46E5;}</style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
@@ -34,35 +35,61 @@
     </aside>
 
     <div class="flex-1 flex flex-col min-w-0">
-      <header class="h-16 bg-light-background border-b border-light-border px-gutter-xl flex items-center justify-between">
-        <h1 class="font-headline text-headline-md">Data Guru &amp; Wali Kelas</h1>
-        <button id="btn-tambah" class="h-10 px-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg">+ Tambah Guru</button>
+      <header class="bg-light-background border-b border-light-border px-gutter-xl py-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-start justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-lg">Data Master</h1>
+            <p class="font-label text-label-md text-light-on-surface-muted">Kelola data guru/wali kelas dan akun login guru.</p>
+          </div>
+          <div class="flex flex-wrap gap-gutter-sm">
+            <button id="btn-template" class="h-10 px-gutter-md rounded-md border border-light-border font-label text-label-lg flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">description</span>Unduh Template</button>
+            <button id="btn-impor" class="h-10 px-gutter-md rounded-md border border-light-border font-label text-label-lg flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">upload</span>Impor CSV</button>
+            <input id="file-impor" type="file" accept=".csv,text/csv" class="hidden">
+            <button id="btn-ekspor" class="h-10 px-gutter-md rounded-md border border-light-border font-label text-label-lg flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">download</span>Ekspor</button>
+            <button id="btn-tambah" class="h-10 px-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">add</span>Tambah Guru</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex gap-1 bg-light-surface-muted rounded-full p-1 w-fit">
+            <a href="./siswa.html" class="px-5 py-1.5 rounded-full text-light-on-surface-muted font-label text-label-lg hover:text-light-on-surface">Siswa</a>
+            <a href="./guru.html" class="px-5 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-lg">Guru</a>
+          </div>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-light-on-surface-muted">search</span>
+            <input id="cari" placeholder="Cari…" class="h-10 pl-9 pr-3 rounded-md border border-light-border bg-light-surface w-64">
+          </div>
+        </div>
       </header>
-      <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-md">
-        <p class="font-label text-label-md text-light-on-surface-muted">Guru login memakai username dan kata sandi yang Anda tetapkan di sini. Kelas menentukan siswa yang bisa dipantau guru tersebut.</p>
-        <section class="bg-light-background border border-light-border rounded-lg card-shadow overflow-hidden overflow-x-auto">
-          <table class="w-full text-left">
+
+      <main class="flex-1 p-gutter-xl">
+        <section class="bg-light-background border border-light-border rounded-lg card-shadow overflow-x-auto">
+          <table class="w-full text-left min-w-[640px]">
             <thead class="bg-light-surface"><tr class="font-label text-label-sm uppercase text-light-on-surface-muted">
-              <th class="px-gutter-md py-3">Username</th><th class="px-gutter-md py-3">Nama</th><th class="px-gutter-md py-3">Kelas Binaan</th><th class="px-gutter-md py-3">Status</th><th class="px-gutter-md py-3">Aksi</th>
+              <th class="px-gutter-md py-3">Nama</th><th class="px-gutter-md py-3">ID Login</th><th class="px-gutter-md py-3">Kelas Binaan</th><th class="px-gutter-md py-3">Status</th><th class="px-gutter-md py-3 text-right">Aksi</th>
             </tr></thead>
-            <tbody id="tabel-guru"><tr><td colspan="5" class="px-gutter-md py-6"><div class="skeleton h-6"></div></td></tr></tbody>
+            <tbody id="tabel"><tr><td colspan="5" class="px-gutter-md py-6"><div class="skeleton h-6"></div></td></tr></tbody>
           </table>
+          <p id="jumlah" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-muted border-t border-light-border"></p>
         </section>
       </main>
     </div>
   </div>
 
-  <div id="modal" class="hidden fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-gutter-md">
-    <form id="form-guru" class="bg-light-background rounded-lg p-gutter-xl w-full max-w-md flex flex-col gap-gutter-md card-shadow">
-      <h2 id="judul-modal" class="font-headline text-headline-md">Tambah Guru</h2>
-      <label class="flex flex-col gap-1"><span class="font-label text-label-md">Username</span><input id="f-username" required pattern="[a-z0-9._-]{3,30}" placeholder="contoh: siti.rahma" class="h-10 px-3 rounded border border-light-border"></label>
-      <label class="flex flex-col gap-1"><span class="font-label text-label-md">Nama Lengkap</span><input id="f-nama" required class="h-10 px-3 rounded border border-light-border"></label>
-      <label class="flex flex-col gap-1"><span class="font-label text-label-md">Kelas Binaan (harus sama dengan kelas di data siswa)</span><input id="f-kelas" required placeholder="contoh: XI IPA 2" class="h-10 px-3 rounded border border-light-border"></label>
-      <label class="flex flex-col gap-1"><span class="font-label text-label-md" id="label-password">Kata Sandi (minimal 6 karakter)</span><input id="f-password" type="password" class="h-10 px-3 rounded border border-light-border"></label>
-      <label class="flex items-center justify-between pt-1"><span class="font-label text-label-lg">Akun Aktif</span><input id="f-aktif" type="checkbox" checked class="w-5 h-5 accent-primary"></label>
-      <div class="flex justify-end gap-gutter-md pt-gutter-md border-t border-light-border">
-        <button type="button" id="btn-batal-modal" class="h-10 px-gutter-lg rounded-md border border-light-border">Batal</button>
-        <button type="submit" class="h-10 px-gutter-lg rounded-md bg-primary text-on-primary font-label text-label-lg">Simpan</button>
+  <!-- Form tambah/edit -->
+  <div id="modal-form" class="hidden fixed inset-0 bg-black/40 z-40 items-center justify-center p-gutter-md">
+    <form id="form" class="bg-light-background rounded-lg w-full max-w-md p-gutter-lg flex flex-col gap-gutter-md card-shadow max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 id="judul-form" class="font-headline text-headline-sm">Tambah Guru</h2>
+        <button type="button" data-tutup-form class="text-light-on-surface-muted text-[20px]">✕</button>
+      </div>
+      <label class="flex flex-col gap-1"><span class="font-label text-label-lg">Nama Lengkap <span class="text-danger">*</span></span><input id="f-nama" required class="h-10 px-3 rounded-md border border-light-border bg-light-surface"></label>
+      <label class="flex flex-col gap-1"><span class="font-label text-label-lg">ID Login (username) <span class="text-danger">*</span></span><input id="f-username" required pattern="[a-z0-9._\-]{3,30}" placeholder="contoh: siti.rahma" class="h-10 px-3 rounded-md border border-light-border bg-light-surface"></label>
+      <label class="flex flex-col gap-1"><span class="font-label text-label-lg">Kelas Binaan <span class="text-danger">*</span></span><input id="f-kelas" required placeholder="harus sama dengan kelas di data siswa" class="h-10 px-3 rounded-md border border-light-border bg-light-surface"></label>
+      <label id="baris-aktif" class="hidden items-center justify-between"><span class="font-label text-label-lg">Akun Aktif</span><input id="f-aktif" type="checkbox" checked class="w-5 h-5 accent-primary"></label>
+      <div id="info-sandi" class="flex gap-2 font-label text-label-md text-light-on-surface-muted"><span class="material-symbols-outlined text-[16px]">info</span><span>Kata sandi sementara dibuat otomatis dan ditampilkan sekali setelah disimpan.</span></div>
+      <div class="flex justify-end gap-gutter-sm pt-gutter-sm">
+        <button type="button" data-tutup-form class="h-10 px-gutter-lg rounded-md border border-light-border font-label text-label-lg">Batal</button>
+        <button type="submit" class="h-10 px-gutter-lg rounded-md bg-primary text-on-primary font-label text-label-lg flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">save</span>Simpan</button>
       </div>
     </form>
   </div>
@@ -78,72 +105,128 @@
 
   <script>
     const profil = wajibLogin(['admin']);
-    let semuaGuru = [];
+    let semua = [], usernameEdit = null;
 
     async function muat() {
       const res = await api('guru.list', {});
       if (!res.success) { tampilkanToast(res.message, 'error'); return; }
-      semuaGuru = res.data;
-      document.getElementById('tabel-guru').innerHTML = semuaGuru.map(g => `
+      semua = res.data;
+      render();
+    }
+    function render() {
+      const q = document.getElementById('cari').value.trim().toLowerCase();
+      const daftar = semua.filter(g => !q || g.nama.toLowerCase().includes(q) || g.username.toLowerCase().includes(q));
+      document.getElementById('tabel').innerHTML = daftar.map(g => `
         <tr class="border-t border-light-border hover:bg-light-surface">
-          <td class="px-gutter-md py-2.5 tabular-nums">${g.username}</td>
-          <td class="px-gutter-md py-2.5 font-label text-label-lg">${g.nama}</td>
-          <td class="px-gutter-md py-2.5">${g.kelas || '-'}</td>
-          <td class="px-gutter-md py-2.5"><span class="px-2.5 py-0.5 rounded-full font-label text-label-md ${g.aktif ? 'bg-hadir-bg text-hadir-text' : 'bg-pending-bg text-pending-text'}">${g.aktif ? 'Aktif' : 'Nonaktif'}</span></td>
-          <td class="px-gutter-md py-2.5 flex gap-3">
-            <button onclick="editGuru('${g.username}')" class="text-primary" aria-label="Edit"><span class="material-symbols-outlined text-[20px]">edit</span></button>
-            ${g.aktif ? `<button onclick="nonaktifkanGuru('${g.username}')" class="text-danger" aria-label="Nonaktifkan"><span class="material-symbols-outlined text-[20px]">block</span></button>` : ''}
+          <td class="px-gutter-md py-3">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-full bg-primary-soft text-primary font-label text-label-md flex items-center justify-center shrink-0">${esc(inisial(g.nama))}</span>
+              <span class="font-label text-label-lg">${esc(g.nama)}</span>
+            </div>
           </td>
-        </tr>`).join('') || '<tr><td colspan="5" class="px-gutter-md py-6 text-center text-light-on-surface-muted">Belum ada akun guru. Klik "+ Tambah Guru".</td></tr>';
+          <td class="px-gutter-md py-3 tabular-nums">${esc(g.username)}</td>
+          <td class="px-gutter-md py-3">${esc(g.kelas || '-')}</td>
+          <td class="px-gutter-md py-3"><span class="px-2.5 py-0.5 rounded-full font-label text-label-md ${g.aktif ? 'bg-hadir-bg text-hadir-text' : 'bg-pending-bg text-pending-text'}">${g.aktif ? 'Aktif' : 'Nonaktif'}</span></td>
+          <td class="px-gutter-md py-3">
+            <div class="flex justify-end gap-3">
+              <button data-aksi="edit" data-id="${esc(g.username)}" class="text-primary" title="Edit"><span class="material-symbols-outlined text-[20px]">edit</span></button>
+              <button data-aksi="sandi" data-id="${esc(g.username)}" class="text-izin-text" title="Ganti kata sandi"><span class="material-symbols-outlined text-[20px]">key</span></button>
+              <button data-aksi="hapus" data-id="${esc(g.username)}" class="text-danger" title="Hapus"><span class="material-symbols-outlined text-[20px]">delete</span></button>
+            </div>
+          </td>
+        </tr>`).join('') || '<tr><td colspan="5" class="px-gutter-md py-8 text-center text-light-on-surface-muted">Belum ada akun guru. Klik "Tambah Guru".</td></tr>';
+      document.getElementById('jumlah').textContent = 'Menampilkan ' + daftar.length + ' dari ' + semua.length + ' data';
     }
 
-    function bukaModal(judul, editMode) {
-      document.getElementById('judul-modal').textContent = judul;
-      document.getElementById('f-username').disabled = !!editMode;
-      document.getElementById('f-password').required = !editMode;
-      document.getElementById('label-password').textContent = editMode ? 'Kata Sandi Baru (kosongkan jika tidak diubah)' : 'Kata Sandi (minimal 6 karakter)';
-      document.getElementById('modal').classList.remove('hidden');
-      document.getElementById('modal').classList.add('flex');
-    }
-    function tutupModal() {
-      document.getElementById('modal').classList.add('hidden');
-      document.getElementById('form-guru').reset();
-      document.getElementById('f-username').disabled = false;
-    }
-
-    document.getElementById('btn-tambah').addEventListener('click', () => bukaModal('Tambah Guru', false));
-    document.getElementById('btn-batal-modal').addEventListener('click', tutupModal);
-
-    window.editGuru = function (username) {
-      const g = semuaGuru.find(x => x.username === username);
-      if (!g) { tampilkanToast('Data guru tidak ditemukan. Muat ulang halaman.', 'error'); return; }
-      document.getElementById('f-username').value = g.username;
-      document.getElementById('f-nama').value = g.nama;
-      document.getElementById('f-kelas').value = g.kelas;
-      document.getElementById('f-aktif').checked = !!g.aktif;
-      bukaModal('Edit Guru', true);
-    };
-
-    window.nonaktifkanGuru = async function (username) {
-      if (!confirm('Nonaktifkan akun ' + username + '? Guru tidak bisa login sampai diaktifkan kembali.')) return;
-      const res = await api('guru.nonaktifkan', { username });
-      tampilkanToast(res.message, res.success ? 'success' : 'error');
-      if (res.success) muat();
-    };
-
-    document.getElementById('form-guru').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const res = await api('guru.save', {
-        username: document.getElementById('f-username').value.trim(),
-        nama: document.getElementById('f-nama').value.trim(),
-        kelas: document.getElementById('f-kelas').value.trim(),
-        password: document.getElementById('f-password').value,
-        aktif: document.getElementById('f-aktif').checked
-      });
-      tampilkanToast(res.message, res.success ? 'success' : 'error');
-      if (res.success) { tutupModal(); muat(); }
+    document.getElementById('tabel').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-aksi]');
+      if (!btn) return;
+      const g = semua.find(x => x.username === btn.dataset.id);
+      if (!g) { tampilkanToast('Data tidak ditemukan. Muat ulang halaman.', 'error'); return; }
+      if (btn.dataset.aksi === 'edit') bukaForm(g);
+      if (btn.dataset.aksi === 'sandi') formGantiSandi(g.username, g.nama, (sandiBaru) => api('akun.gantiSandi', { username: g.username, sandiBaru }));
+      if (btn.dataset.aksi === 'hapus') {
+        const ya = await konfirmasiHapus(
+          'Hapus akun guru',
+          `<p>Hapus <b>${esc(g.nama)}</b> (${esc(g.username)}) secara permanen?</p>
+           <p class="text-danger">Guru ini tidak bisa masuk lagi dan dashboard kelasnya tidak tersedia.</p>`,
+          'Hapus Permanen');
+        if (!ya) return;
+        const res = await api('guru.hapus', { username: g.username });
+        tampilkanToast(res.message, res.success ? 'success' : 'error');
+        if (res.success) muat();
+      }
     });
 
+    function bukaForm(g) {
+      usernameEdit = g ? g.username : null;
+      document.getElementById('judul-form').textContent = g ? 'Edit Guru' : 'Tambah Guru';
+      document.getElementById('f-nama').value = g ? g.nama : '';
+      document.getElementById('f-username').value = g ? g.username : '';
+      document.getElementById('f-username').disabled = !!g;
+      document.getElementById('f-kelas').value = g ? g.kelas : '';
+      document.getElementById('f-aktif').checked = g ? !!g.aktif : true;
+      document.getElementById('baris-aktif').classList.toggle('hidden', !g);
+      document.getElementById('baris-aktif').classList.toggle('flex', !!g);
+      document.getElementById('info-sandi').classList.toggle('hidden', !!g);
+      const m = document.getElementById('modal-form');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function tutupForm() {
+      const m = document.getElementById('modal-form');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      document.getElementById('form').reset();
+      document.getElementById('f-username').disabled = false;
+    }
+    document.getElementById('btn-tambah').addEventListener('click', () => bukaForm(null));
+    document.querySelectorAll('[data-tutup-form]').forEach(b => b.addEventListener('click', tutupForm));
+
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await api('guru.save', {
+        username: usernameEdit || document.getElementById('f-username').value.trim(),
+        nama: document.getElementById('f-nama').value.trim(),
+        kelas: document.getElementById('f-kelas').value.trim(),
+        aktif: document.getElementById('f-aktif').checked
+      });
+      if (!res.success) { tampilkanToast(res.message, 'error'); return; }
+      tutupForm();
+      if (res.data.sandiSementara) {
+        tampilkanAkunBaru('Akun baru dibuat', [{ nama: res.data.nama, idLogin: res.data.idLogin, sandi: res.data.sandiSementara }]);
+      } else {
+        tampilkanToast(res.message, 'success');
+      }
+      muat();
+    });
+
+    document.getElementById('btn-template').addEventListener('click', () => {
+      unduhCSV('template-guru.csv', [['username', 'nama', 'kelas'], ['siti.rahma', 'Siti Rahma', 'XI IPA 2']]);
+    });
+    document.getElementById('btn-ekspor').addEventListener('click', () => {
+      unduhCSV('data-guru.csv', [['ID Login', 'Nama', 'Kelas Binaan', 'Status']].concat(
+        semua.map(g => [g.username, g.nama, g.kelas, g.aktif ? 'Aktif' : 'Nonaktif'])));
+    });
+    document.getElementById('btn-impor').addEventListener('click', () => document.getElementById('file-impor').click());
+    document.getElementById('file-impor').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const baris = parseCSV(await file.text());
+      if (!baris.length) { tampilkanToast('File kosong atau format tidak sesuai.', 'error'); return; }
+      tampilkanToast('Mengimpor ' + baris.length + ' data…', 'info');
+      const akunBaru = []; const gagal = [];
+      for (const b of baris) {
+        const res = await api('guru.save', { username: b.username, nama: b.nama, kelas: b.kelas, aktif: true });
+        if (res.success && res.data.sandiSementara) akunBaru.push({ nama: res.data.nama, idLogin: res.data.idLogin, sandi: res.data.sandiSementara });
+        else if (!res.success) gagal.push((b.username || '?') + ': ' + res.message);
+      }
+      muat();
+      if (akunBaru.length) tampilkanAkunBaru('Impor selesai', akunBaru,
+        'Berhasil ' + akunBaru.length + ' akun baru' + (gagal.length ? '. Gagal ' + gagal.length + ': ' + gagal.join('; ') : '.'));
+      else tampilkanToast(gagal.length ? 'Impor gagal: ' + gagal[0] : 'Tidak ada data baru.', gagal.length ? 'error' : 'info');
+    });
+
+    document.getElementById('cari').addEventListener('input', render);
     document.getElementById('btn-logout').addEventListener('click', async () => { await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html'; });
     document.getElementById('btn-logout-mobile').addEventListener('click', async () => { await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html'; });
     (function () {
