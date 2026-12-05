@@ -18,9 +18,10 @@
   <meta name="apple-mobile-web-app-title" content="APPSENSI">
   <link rel="apple-touch-icon" href="../assets/icon-192.png">
   <script src="../js/app-native.js"></script>
+  <style>html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }</style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-body antialiased">
-  <div class="min-h-screen max-w-md mx-auto pb-32 relative">
+<body class="bg-slate-50 text-slate-800 font-body antialiased h-[100dvh] overflow-hidden overscroll-none">
+  <div class="h-[100dvh] max-w-md mx-auto relative overflow-hidden flex flex-col">
 
     <!-- Header biru -->
     <header class="bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-500 text-white px-5 pt-6 pb-24 rounded-b-[36px]">
@@ -42,7 +43,7 @@
       <p id="tanggal" class="text-xs text-white/85 mt-5">—</p>
     </header>
 
-    <main class="px-5 -mt-16 flex flex-col gap-4">
+    <main class="flex-1 overflow-hidden px-5 -mt-16 pb-24 flex flex-col gap-4">
       <!-- Ringkasan bulan ini -->
       <section class="bg-white rounded-3xl shadow-lg shadow-indigo-900/10 p-5 grid grid-cols-3 text-center">
         <div>
@@ -85,30 +86,7 @@
           <p id="geo-detail" class="text-xs text-slate-500 tabular-nums truncate">—</p>
         </div>
       </section>
-
-      <!-- Pengajuan izin saya -->
-      <section>
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="font-semibold">Pengajuan Izin Saya</h2>
-          <a href="./izin.html" class="text-sm text-indigo-600 font-medium">Ajukan izin</a>
-        </div>
-        <div id="izin-saya" class="flex flex-col gap-3">
-          <div class="skeleton h-14"></div>
-        </div>
-      </section>
-
-      <!-- Riwayat terakhir -->
-      <section>
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="font-semibold">Riwayat Terakhir</h2>
-          <a href="./riwayat.html" class="text-sm text-indigo-600 font-medium">Lihat semua</a>
-        </div>
-        <div id="daftar" class="flex flex-col gap-3">
-          <div class="skeleton h-16"></div>
-          <div class="skeleton h-16"></div>
-        </div>
-      </section>
-    </main>
+</main>
 
     <!-- Tombol aksi tengah -->
     <button id="fab" type="button" aria-label="Absen" class="fixed bottom-20 left-1/2 -translate-x-1/2 w-16 h-16 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-xl shadow-emerald-600/40 flex items-center justify-center z-40 active:scale-95 transition">
@@ -149,8 +127,6 @@
       if (hist.success) riwayat = hist.data.riwayat;
       renderStatus();
       renderStatistik();
-      renderRiwayat();
-      muatIzinSaya();
       cekZonaSekolah();
     }
 
@@ -178,23 +154,6 @@
       document.getElementById('st-sakit').textContent = hitung('Sakit');
     }
 
-    function renderRiwayat() {
-      const box = document.getElementById('daftar');
-      const data = riwayat.slice(0, 7);
-      if (!data.length) {
-        box.innerHTML = '<div class="bg-white rounded-2xl p-5 text-center text-sm text-slate-500 shadow-sm">Belum ada riwayat kehadiran.</div>';
-        return;
-      }
-      const warna = { Hadir: 'bg-emerald-50 text-emerald-700', Izin: 'bg-amber-50 text-amber-700', Sakit: 'bg-sky-50 text-sky-700', Alpa: 'bg-red-50 text-red-700' };
-      box.innerHTML = data.map(r => `
-        <article class="bg-white rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <p class="font-semibold text-sm">${tglPendek(r.tanggal)}</p>
-            <p class="text-xs text-slate-500 tabular-nums mt-1">Masuk ${jam(r.jamMasuk)} · Pulang ${jam(r.jamPulang)}</p>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-xs font-medium ${warna[r.status] || 'bg-slate-100 text-slate-600'}">${r.status}</span>
-        </article>`).join('');
-    }
 
     function arahAbsen(mode) { location.href = './verifikasi.html?mode=' + mode; }
     document.getElementById('btn-checkin').addEventListener('click', () => { if (!document.getElementById('btn-checkin').disabled) arahAbsen('checkin'); });
@@ -232,21 +191,6 @@
       }
     }
 
-    async function muatIzinSaya() {
-      const box = document.getElementById('izin-saya');
-      const res = await api('izin.saya', {});
-      if (!res.success) { box.innerHTML = '<p class="text-sm text-red-600">' + esc(res.message) + '</p>'; return; }
-      const warna = { Menunggu: 'bg-slate-100 text-slate-600', Disetujui: 'bg-emerald-50 text-emerald-700', Ditolak: 'bg-red-50 text-red-600' };
-      box.innerHTML = res.data.slice(0, 5).map(r => `
-        <article class="bg-white rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <p class="font-semibold text-sm">${esc(r.jenis === 'sakit' ? 'Sakit' : 'Izin')} • ${tglPendek(r.tanggal)}</p>
-            <p class="text-xs text-slate-500 truncate">${esc(r.keterangan || '-')}</p>
-            ${r.catatan ? '<p class="text-xs text-slate-500 mt-1">Catatan: ' + esc(r.catatan) + '</p>' : ''}
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-xs font-medium shrink-0 ${warna[r.status] || ''}">${esc(r.status)}</span>
-        </article>`).join('') || '<div class="bg-white rounded-2xl p-5 text-center text-sm text-slate-500 shadow-sm">Belum ada pengajuan izin.</div>';
-    }
 
     muat();
   </script>

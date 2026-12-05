@@ -21,9 +21,38 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <script src="./js/app-native.js"></script>
   <script src="./js/pwa-install.js" defer></script>
+  <style>
+    html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+    @keyframes splash-pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+    @keyframes splash-ring { 0% { transform: scale(.85); opacity: .7; } 100% { transform: scale(2); opacity: 0; } }
+    @keyframes splash-naik { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+    @keyframes splash-bar { from { width: 0; } to { width: 100%; } }
+    @keyframes splash-keluar { to { opacity: 0; visibility: hidden; } }
+    .splash-logo { animation: splash-pop .8s cubic-bezier(.2,.8,.2,1) both; }
+    .splash-ring { position: absolute; inset: 0; border-radius: 1.5rem; background: rgba(255,255,255,.35); animation: splash-ring 1.6s ease-out .4s infinite; }
+    .splash-teks { animation: splash-naik .7s ease-out .6s both; }
+    .splash-sub { animation: splash-naik .7s ease-out .9s both; }
+    .splash-bar { animation: splash-bar 5s linear forwards; }
+    #splash.keluar { animation: splash-keluar .5s ease forwards; }
+  </style>
 </head>
-<body class="font-body antialiased min-h-screen bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-500 flex items-center justify-center p-5">
-  <main class="w-full max-w-sm">
+<body class="font-body antialiased h-[100dvh] overflow-hidden overscroll-none bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-500 flex items-center justify-center p-5">
+  <div id="splash" class="fixed inset-0 z-[100] bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-500 flex flex-col items-center justify-center text-white overflow-hidden">
+    <div class="splash-logo relative">
+      <span class="splash-ring"></span>
+      <div class="relative w-24 h-24 rounded-3xl bg-white/20 backdrop-blur ring-1 ring-white/40 shadow-2xl flex items-center justify-center">
+        <span class="material-symbols-outlined text-[48px]">verified_user</span>
+      </div>
+    </div>
+    <h1 class="splash-teks mt-7 font-bold text-3xl tracking-[0.3em]">APPSENSI</h1>
+    <p class="splash-sub mt-2 text-sm text-white/80">Absensi GPS &amp; Verifikasi Wajah</p>
+    <div class="absolute bottom-20 w-48 h-1 rounded-full bg-white/25 overflow-hidden">
+      <div class="splash-bar h-full bg-white rounded-full"></div>
+    </div>
+    <p class="absolute bottom-10 text-xs text-white/70">Memuat aplikasi…</p>
+  </div>
+
+  <main id="login-utama" class="w-full max-w-sm opacity-0 transition-opacity duration-500">
     <div class="flex flex-col items-center text-center text-white mb-7">
       <div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center shadow-lg ring-1 ring-white/30">
         <span class="material-symbols-outlined text-[34px]">verified_user</span>
@@ -72,10 +101,17 @@
   </main>
 
   <script>
-    (function () {
-      const s = Sesi.ambil();
-      if (s && s.token) arahkanSesuaiRole(s.profil.role);
-    })();
+    // Splash 5 detik, lalu: sudah login → ke dashboard; belum → tampilkan form login
+    setTimeout(() => {
+      const splash = document.getElementById('splash');
+      splash.classList.add('keluar');
+      setTimeout(() => {
+        splash.remove();
+        const s = Sesi.ambil();
+        if (s && s.token) { arahkanSesuaiRole(s.profil.role); return; }
+        document.getElementById('login-utama').classList.remove('opacity-0');
+      }, 500);
+    }, 5000);
 
     function arahkanSesuaiRole(role) {
       if (role === 'siswa') location.href = './siswa/beranda.html';

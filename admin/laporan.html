@@ -59,7 +59,7 @@
         <div class="flex flex-wrap items-end gap-gutter-sm no-print">
           <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-muted">Dari</span><input id="f-dari" type="date" class="h-10 px-3 rounded border border-light-border"></label>
           <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-muted">Sampai</span><input id="f-sampai" type="date" class="h-10 px-3 rounded border border-light-border"></label>
-          <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-muted">Kelas</span><input id="f-kelas" placeholder="Semua kelas" class="h-10 px-3 rounded border border-light-border"></label>
+          <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-muted">Kelas</span><select id="f-kelas" class="h-10 pl-3 pr-8 rounded border border-light-border bg-light-background min-w-[160px]"><option value="">Semua kelas</option></select></label>
           <button id="btn-terapkan" class="h-10 px-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg">Terapkan</button>
         </div>
 
@@ -118,6 +118,18 @@
     }
 
     document.getElementById('btn-terapkan').addEventListener('click', muat);
+    document.getElementById('f-kelas').addEventListener('change', muat);
+
+    // Isi dropdown Kelas dengan daftar kelas yang ada di data siswa
+    async function isiDaftarKelas() {
+      const res = await api('siswa.list', {});
+      if (!res.success) return;
+      const kelas = [...new Set(res.data.map(s => s.kelas).filter(Boolean))].sort();
+      const pilihan = document.getElementById('f-kelas');
+      const terpilih = pilihan.value;
+      pilihan.innerHTML = '<option value="">Semua kelas</option>' + kelas.map(k => '<option value="' + esc(k) + '">' + esc(k) + '</option>').join('');
+      pilihan.value = terpilih;
+    }
     document.getElementById('btn-export-excel').addEventListener('click', () => {
       const ws = XLSX.utils.json_to_sheet(baris.map(b => ({ Tanggal: b.tanggal, NIS: b.nis, JamMasuk: b.jamMasuk, JamPulang: b.jamPulang, Status: b.status })));
       const wb = XLSX.utils.book_new();
@@ -127,7 +139,7 @@
     document.getElementById('btn-export-pdf').addEventListener('click', () => window.print());
 
     document.getElementById('btn-logout').addEventListener('click', async () => { aksiKeluar(); });
-    if (profil) { document.getElementById('nama-admin').textContent = profil.nama; muat(); }
+    if (profil) { document.getElementById('nama-admin').textContent = profil.nama; isiDaftarKelas(); muat(); }
   </script>
 
   <!-- Navigasi bawah untuk HP (sidebar hanya tampil di layar lebar) -->
