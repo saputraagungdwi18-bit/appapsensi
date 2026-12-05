@@ -65,6 +65,7 @@ async function apiRun_(action, data) {
     const json = await res.json();
     if (json.success === false && /Sesi tidak valid/.test(json.message || '')) {
       Sesi.hapus();
+      sessionStorage.setItem('appsensi_keluar', '1');
       location.href = pathKeLogin_();
     }
     return json;
@@ -141,6 +142,7 @@ function aksiKeluar() {
   ov.querySelector('[data-ok]').addEventListener('click', async () => {
     await api('auth.logout', {});
     Sesi.hapus();
+    sessionStorage.setItem('appsensi_keluar', '1'); // login berikutnya tanpa splash
     location.href = pathKeLogin_();
   });
 }

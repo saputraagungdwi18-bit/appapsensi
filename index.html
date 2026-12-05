@@ -101,17 +101,28 @@
   </main>
 
   <script>
-    // Splash 5 detik, lalu: sudah login → ke dashboard; belum → tampilkan form login
-    setTimeout(() => {
+    // Splash 5 detik hanya saat halaman login dibuka langsung (buka aplikasi / refresh).
+    // Setelah tombol Keluar atau sesi berakhir, halaman login langsung tampil tanpa splash.
+    const dariKeluar = sessionStorage.getItem('appsensi_keluar') === '1';
+    sessionStorage.removeItem('appsensi_keluar');
+
+    function selesaiSplash() {
       const splash = document.getElementById('splash');
-      splash.classList.add('keluar');
+      splash.remove();
+      const s = Sesi.ambil();
+      if (s && s.token) { arahkanSesuaiRole(s.profil.role); return; }
+      document.getElementById('login-utama').classList.remove('opacity-0');
+    }
+
+    if (dariKeluar) {
+      selesaiSplash();
+    } else {
       setTimeout(() => {
-        splash.remove();
-        const s = Sesi.ambil();
-        if (s && s.token) { arahkanSesuaiRole(s.profil.role); return; }
-        document.getElementById('login-utama').classList.remove('opacity-0');
-      }, 500);
-    }, 5000);
+        const splash = document.getElementById('splash');
+        splash.classList.add('keluar');
+        setTimeout(selesaiSplash, 500);
+      }, 5000);
+    }
 
     function arahkanSesuaiRole(role) {
       if (role === 'siswa') location.href = './siswa/beranda.html';
