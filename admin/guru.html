@@ -58,7 +58,7 @@
           </div>
           <div class="relative">
             <span class="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-light-on-surface-muted">search</span>
-            <input id="cari" placeholder="Cari…" class="h-10 pl-9 pr-3 rounded-md border border-light-border bg-light-surface w-64">
+            <input id="cari" autocomplete="off" placeholder="Cari…" class="h-10 pl-9 pr-3 rounded-md border border-light-border bg-light-surface w-64">
           </div>
         </div>
       </header>
@@ -220,6 +220,10 @@
       else tampilkanToast(gagal.length ? 'Impor gagal: ' + gagal[0] : 'Tidak ada data baru.', gagal.length ? 'error' : 'info');
     });
 
+    document.addEventListener('akun-berubah', () => {
+      document.getElementById('cari').value = '';
+      muat();
+    });
     document.getElementById('cari').addEventListener('input', render);
     document.getElementById('btn-logout').addEventListener('click', async () => { aksiKeluar(); });
     (function () {

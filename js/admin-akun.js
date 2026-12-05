@@ -130,6 +130,7 @@ function formGantiSandi(idLogin, nama, onSimpan) {
     const res = await onSimpan(baru);
     if (!res.success) return tampilErr(res.message);
     tutupBox_();
+    document.dispatchEvent(new Event('akun-berubah'));
     tampilkanAkunBaru('Kata sandi diganti', [{ nama: nama, idLogin: idLogin, sandi: baru }], 'Berikan kata sandi baru kepada pengguna dengan aman.');
   });
   tutupOnKlik_(box, () => {}, null);
