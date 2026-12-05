@@ -1,13 +1,18 @@
 {
+  "id": "./",
   "name": "APPSENSI — Absensi Siswa GPS",
   "short_name": "APPSENSI",
+  "description": "Absensi siswa berbasis GPS dan verifikasi wajah untuk sekolah.",
+  "lang": "id",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#F8FAFC",
-  "theme_color": "#4F46E5",
   "orientation": "portrait-primary",
+  "background_color": "#F5F6FA",
+  "theme_color": "#4F46E5",
+  "categories": ["education", "productivity"],
   "icons": [
-    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

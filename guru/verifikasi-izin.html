@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Verifikasi Izin — APPSENSI</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="../js/tw-config.js"></script>
@@ -10,57 +10,48 @@
   <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/admin-akun.js"></script>
+  <script src="../js/admin-shell.js"></script>
   <script src="../js/izin-verifikasi.js"></script>
-</head>
-<body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="min-h-screen flex flex-col lg:flex-row">
-    <aside class="hidden lg:flex w-60 shrink-0 min-h-screen bg-light-background border-r border-light-border flex-col justify-between py-gutter-lg">
-      <div class="flex flex-col gap-gutter-xl">
-        <div class="flex items-center gap-gutter-sm px-gutter-lg">
-          <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">verified_user</span></div>
-          <div class="flex flex-col"><span class="font-headline text-headline-sm">APPSENSI</span><span class="font-label text-label-md text-light-on-surface-muted">Guru / Wali Kelas</span></div>
-        </div>
-        <nav class="flex flex-col gap-1">
-          <a href="./dashboard.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-light-on-surface-muted hover:text-light-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span></a>
-          <a href="./verifikasi-izin.html" class="flex items-center gap-3 px-gutter-lg py-2.5 rounded-r-md bg-primary-soft text-primary font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">fact_check</span><span>Verifikasi Izin</span></a>
-        </nav>
-      </div>
-      <div class="px-gutter-lg pt-gutter-md border-t border-light-border flex flex-col gap-1">
-        <span id="nama-guru" class="font-label text-label-lg">—</span>
-        <button id="btn-logout" class="text-left font-label text-label-md text-light-on-surface-muted hover:text-primary">Keluar</button>
-      </div>
-    </aside>
 
-    <div class="flex-1 flex flex-col min-w-0 pb-16 lg:pb-0">
-      <header class="h-16 bg-light-background border-b border-light-border px-gutter-xl flex items-center justify-between">
-        <h1 class="font-headline text-headline-md">Verifikasi Izin &amp; Sakit</h1>
-        <span id="label-kelas" class="font-label text-label-md text-light-on-surface-muted"></span>
+  <link rel="manifest" href="../manifest.json">
+  <meta name="theme-color" content="#4F46E5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="APPSENSI">
+  <link rel="apple-touch-icon" href="../assets/icon-192.png">
+  <script src="../js/app-native.js"></script>
+</head>
+<body class="bg-[#f5f6fa] text-slate-700 font-body antialiased">
+  <div class="min-h-screen flex">
+    <aside></aside>
+    <div class="flex-1 min-w-0">
+      <header class="bg-white border-b border-slate-200 px-5 lg:px-8 py-5 flex items-center gap-3">
+        <button id="btn-menu" type="button" aria-label="Buka menu" class="lg:hidden w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600"><span class="material-symbols-outlined">menu</span></button>
+        <div>
+          <h1 class="text-xl font-bold text-slate-800">Verifikasi Izin &amp; Sakit</h1>
+          <p id="label-kelas" class="text-sm text-slate-400"></p>
+        </div>
       </header>
-      <main class="flex-1 p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
-        <section class="lg:col-span-5 flex flex-col gap-gutter-md">
-          <div class="flex gap-1 bg-light-surface-muted rounded-full p-1 w-fit" id="tab-status">
-            <button data-status="Menunggu" class="px-4 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md">Menunggu</button>
-            <button data-status="Disetujui" class="px-4 py-1.5 rounded-full text-light-on-surface-muted font-label text-label-md">Disetujui</button>
-            <button data-status="Ditolak" class="px-4 py-1.5 rounded-full text-light-on-surface-muted font-label text-label-md">Ditolak</button>
+      <main class="p-5 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <section class="lg:col-span-5 flex flex-col gap-4">
+          <div class="flex gap-1 bg-white rounded-full p-1 w-fit shadow-sm" id="tab-status">
+            <button data-status="Menunggu" class="px-4 py-1.5 rounded-full bg-[#6d5efc] text-white text-sm font-medium">Menunggu</button>
+            <button data-status="Disetujui" class="px-4 py-1.5 rounded-full text-slate-500 text-sm font-medium">Disetujui</button>
+            <button data-status="Ditolak" class="px-4 py-1.5 rounded-full text-slate-500 text-sm font-medium">Ditolak</button>
           </div>
-          <div id="daftar-izin" class="flex flex-col gap-gutter-sm"></div>
+          <div id="daftar-izin" class="flex flex-col gap-3"></div>
         </section>
-        <section id="panel-detail" class="lg:col-span-7 bg-light-background border border-light-border rounded-lg p-gutter-lg card-shadow"></section>
+        <section id="panel-detail" class="lg:col-span-7 bg-white rounded-2xl shadow-sm p-6"></section>
       </main>
     </div>
-
-    <nav aria-label="Navigasi guru" class="lg:hidden fixed bottom-0 left-0 w-full z-30 bg-light-background border-t border-light-border h-16 grid grid-cols-2">
-      <a href="./dashboard.html" class="flex flex-col items-center justify-center text-light-on-surface-muted"><span class="material-symbols-outlined">dashboard</span><span class="font-label text-label-md">Dashboard</span></a>
-      <a href="./verifikasi-izin.html" class="flex flex-col items-center justify-center text-primary"><span class="material-symbols-outlined">fact_check</span><span class="font-label text-label-md">Izin</span></a>
-    </nav>
   </div>
 
   <script>
     const profil = wajibLogin(['guru', 'admin']);
-    document.getElementById('btn-logout').addEventListener('click', () => aksiKeluar());
+    guruShell('izin');
     if (profil) {
-      document.getElementById('nama-guru').textContent = profil.nama;
-      document.getElementById('label-kelas').textContent = profil.kelas ? 'Kelas ' + profil.kelas : '';
+      document.getElementById('label-kelas').textContent = profil.kelas ? 'Kelas ' + profil.kelas : 'Semua kelas';
       initVerifikasiIzin({
         daftarEl: document.getElementById('daftar-izin'),
         detailEl: document.getElementById('panel-detail'),

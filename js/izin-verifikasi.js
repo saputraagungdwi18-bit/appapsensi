@@ -41,6 +41,9 @@ function initVerifikasiIzin(cfg) {
             ? '<button type="button" id="btn-lampiran" class="h-10 px-gutter-md rounded-md border border-light-border font-label text-label-lg flex items-center gap-2 w-fit"><span class="material-symbols-outlined text-[18px]">attach_file</span>Lihat lampiran</button>'
             : '<p class="font-label text-label-md text-light-on-surface-muted">Tidak ada lampiran.</p>'}
         </div>
+        <div class="pt-gutter-sm border-t border-light-border">
+          <button id="btn-hapus" type="button" class="h-10 px-gutter-md rounded-md border border-danger text-danger font-label text-label-lg flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">delete</span>Hapus pengajuan</button>
+        </div>
         ${r.status === 'Menunggu' ? `
           <label class="flex flex-col gap-1">
             <span class="font-label text-label-lg">Catatan (opsional)</span>
@@ -62,6 +65,7 @@ function initVerifikasiIzin(cfg) {
     if (setujui) setujui.addEventListener('click', () => verifikasi(r.id, 'Disetujui'));
     const tolak = cfg.detailEl.querySelector('#btn-tolak');
     if (tolak) tolak.addEventListener('click', () => verifikasi(r.id, 'Ditolak'));
+    cfg.detailEl.querySelector('#btn-hapus').addEventListener('click', () => hapusIzin(r));
   }
 
   // Pratinjau lampiran: gambar langsung, PDF di bingkai, lainnya diunduh
@@ -76,6 +80,18 @@ function initVerifikasiIzin(cfg) {
     else if (mime === 'application/pdf') pratinjau = '<iframe src="' + dataUrl + '" class="w-full h-[420px] rounded-lg border border-light-border"></iframe>';
     else pratinjau = '<p class="font-label text-label-md text-light-on-surface-muted">Pratinjau tidak tersedia untuk tipe file ini.</p>';
     box.innerHTML = pratinjau + '<a href="' + dataUrl + '" download="' + esc(nama) + '" class="inline-flex items-center gap-2 mt-3 font-label text-label-lg text-primary"><span class="material-symbols-outlined text-[18px]">download</span>Unduh ' + esc(nama) + '</a>';
+  }
+
+  async function hapusIzin(r) {
+    const ya = await konfirmasiHapus(
+      'Hapus pengajuan izin',
+      '<p>Hapus pengajuan izin <b>' + esc(r.nama) + '</b> tanggal ' + esc(r.tanggal) + '?</p>' +
+      '<p class="text-danger">Lampiran ikut dihapus dan pengajuan tidak bisa dikembalikan.</p>',
+      'Hapus');
+    if (!ya) return;
+    const res = await api('izin.hapus', { id: r.id });
+    tampilkanToast(res.message, res.success ? 'success' : 'error');
+    if (res.success) { terpilih = null; kosongDetail(); muat(); }
   }
 
   async function verifikasi(id, statusBaru) {

@@ -13,17 +13,28 @@ const ADMIN_GRUP = [
       { id: 'lokasi', label: 'Lokasi & Radius', icon: 'location_on', href: './lokasi.html' },
       { id: 'laporan', label: 'Laporan', icon: 'assessment', href: './laporan.html' }] }
 ];
-const ADMIN_SEMUA_ITEM = [].concat(...ADMIN_GRUP.map(g => g.item));
+const GURU_GRUP = [
+  { judul: 'UTAMA', item: [{ id: 'dashboard', label: 'Dashboard', icon: 'space_dashboard', href: './dashboard.html' }] },
+  { judul: 'LAYANAN', item: [{ id: 'izin', label: 'Verifikasi Izin', icon: 'fact_check', href: './verifikasi-izin.html' }] }
+];
 
 function adminShell(aktif, opsi) {
+  kerangkaShell(ADMIN_GRUP, 'Admin & TU', aktif, opsi);
+}
+function guruShell(aktif, opsi) {
+  kerangkaShell(GURU_GRUP, 'Guru / Wali Kelas', aktif, opsi);
+}
+
+function kerangkaShell(grup, subjudul, aktif, opsi) {
   opsi = opsi || {};
   const profil = Sesi.profil() || {};
-  const judul = (ADMIN_SEMUA_ITEM.find(m => m.id === aktif) || {}).label || 'Admin';
+  const semuaItem = [].concat(...grup.map(g => g.item));
+  const judul = (semuaItem.find(m => m.id === aktif) || {}).label || 'Beranda';
   const aside = document.querySelector('aside');
   if (!aside) return;
 
-  // Hapus navigasi bawah lama (HP kini memakai drawer sidebar)
-  document.querySelectorAll('nav[aria-label="Navigasi admin"]').forEach(n => n.remove());
+  // Hapus navigasi bawah lama (HP memakai drawer sidebar)
+  document.querySelectorAll('nav[aria-label="Navigasi admin"], nav[aria-label="Navigasi guru"]').forEach(n => n.remove());
 
   // Susunan induk: satu baris, tanpa padding bawah bekas navigasi bawah
   const induk = aside.parentElement;
@@ -45,17 +56,17 @@ function adminShell(aktif, opsi) {
       <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#6d5efc] to-[#22c7e8] flex items-center justify-center text-white shadow-md">
         <span class="material-symbols-outlined">verified_user</span>
       </div>
-      <div><p class="font-bold text-lg text-slate-800 leading-tight">APPSENSI</p><p class="text-xs text-slate-400">Admin &amp; TU</p></div>
+      <div><p class="font-bold text-lg text-slate-800 leading-tight">APPSENSI</p><p class="text-xs text-slate-400">${esc(subjudul)}</p></div>
     </div>
     <nav class="flex-1 overflow-y-auto px-3 pb-4 flex flex-col">
-      ${ADMIN_GRUP.map(g => `
+      ${grup.map(g => `
         <p class="px-4 pt-5 pb-2 text-[11px] font-semibold tracking-wider text-slate-400">${g.judul}</p>
         <div class="flex flex-col gap-1">${g.item.map(itemHtml).join('')}</div>`).join('')}
     </nav>
     <div class="p-4 border-t border-slate-100 flex items-center justify-between gap-2">
       <div class="min-w-0">
-        <p id="nama-admin" class="text-sm font-semibold text-slate-700 truncate">${esc(profil.nama || 'Admin')}</p>
-        <p class="text-xs text-slate-400">Administrator</p>
+        <p id="nama-admin" class="text-sm font-semibold text-slate-700 truncate">${esc(profil.nama || 'Pengguna')}</p>
+        <p class="text-xs text-slate-400">${esc(subjudul)}</p>
       </div>
       <button id="btn-logout" type="button" class="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50" aria-label="Keluar" title="Keluar">
         <span class="material-symbols-outlined text-[20px]">logout</span>
@@ -90,7 +101,7 @@ function adminShell(aktif, opsi) {
     const bar = document.createElement('div');
     bar.className = 'h-14 bg-light-background border-b border-light-border px-gutter-lg lg:px-gutter-xl flex items-center justify-between gap-3';
     bar.innerHTML = `<div class="flex items-center gap-3 min-w-0"><div id="slot-menu"></div>
-      <p class="font-label text-label-md text-light-on-surface-muted truncate">Admin / <span class="text-light-on-surface font-medium">${esc(judul)}</span></p></div>
+      <p class="font-label text-label-md text-light-on-surface-muted truncate">${esc(subjudul.split(' ')[0])} / <span class="text-light-on-surface font-medium">${esc(judul)}</span></p></div>
       <div id="profil-topbar"></div>`;
     aside.nextElementSibling.prepend(bar);
     tombolMenu = buatTombolMenu();
@@ -118,7 +129,7 @@ function pasangProfil(el, opsi) {
       <div id="menu-profil" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden z-50">
         <div class="px-4 py-3 border-b border-slate-100">
           <p class="text-sm font-semibold text-slate-800">${esc(p.nama || 'Admin')}</p>
-          <p class="text-xs text-slate-400">Administrator</p>
+          <p class="text-xs text-slate-400">${esc(profil.role === 'guru' ? 'Guru / Wali Kelas' : 'Administrator')}</p>
         </div>
         <button type="button" id="aksi-sandi" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">key</span>Ubah Kata Sandi</button>
         <button type="button" id="aksi-keluar" class="w-full text-left px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">logout</span>Keluar</button>

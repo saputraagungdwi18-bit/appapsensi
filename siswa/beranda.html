@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Beranda Siswa — APPSENSI</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="../js/tw-config.js"></script>
@@ -9,6 +9,15 @@
   <link href="../css/style.css" rel="stylesheet">
   <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
+
+  <link rel="manifest" href="../manifest.json">
+  <meta name="theme-color" content="#4F46E5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="APPSENSI">
+  <link rel="apple-touch-icon" href="../assets/icon-192.png">
+  <script src="../js/app-native.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-body antialiased">
   <div class="min-h-screen max-w-md mx-auto pb-32 relative">
@@ -77,6 +86,17 @@
         </div>
       </section>
 
+      <!-- Pengajuan izin saya -->
+      <section>
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="font-semibold">Pengajuan Izin Saya</h2>
+          <a href="./izin.html" class="text-sm text-indigo-600 font-medium">Ajukan izin</a>
+        </div>
+        <div id="izin-saya" class="flex flex-col gap-3">
+          <div class="skeleton h-14"></div>
+        </div>
+      </section>
+
       <!-- Riwayat terakhir -->
       <section>
         <div class="flex items-center justify-between mb-2">
@@ -130,6 +150,7 @@
       renderStatus();
       renderStatistik();
       renderRiwayat();
+      muatIzinSaya();
       cekZonaSekolah();
     }
 
@@ -209,6 +230,22 @@
         label.textContent = 'GPS tidak aktif';
         detail.textContent = e.message;
       }
+    }
+
+    async function muatIzinSaya() {
+      const box = document.getElementById('izin-saya');
+      const res = await api('izin.saya', {});
+      if (!res.success) { box.innerHTML = '<p class="text-sm text-red-600">' + esc(res.message) + '</p>'; return; }
+      const warna = { Menunggu: 'bg-slate-100 text-slate-600', Disetujui: 'bg-emerald-50 text-emerald-700', Ditolak: 'bg-red-50 text-red-600' };
+      box.innerHTML = res.data.slice(0, 5).map(r => `
+        <article class="bg-white rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-semibold text-sm">${esc(r.jenis === 'sakit' ? 'Sakit' : 'Izin')} • ${tglPendek(r.tanggal)}</p>
+            <p class="text-xs text-slate-500 truncate">${esc(r.keterangan || '-')}</p>
+            ${r.catatan ? '<p class="text-xs text-slate-500 mt-1">Catatan: ' + esc(r.catatan) + '</p>' : ''}
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-medium shrink-0 ${warna[r.status] || ''}">${esc(r.status)}</span>
+        </article>`).join('') || '<div class="bg-white rounded-2xl p-5 text-center text-sm text-slate-500 shadow-sm">Belum ada pengajuan izin.</div>';
     }
 
     muat();

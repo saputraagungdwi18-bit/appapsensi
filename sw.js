@@ -1,7 +1,7 @@
-const CACHE_NAME = 'appsensi-v3';
+const CACHE_NAME = 'appsensi-v4';
 const STATIC_ASSETS = [
   './', './index.html',
-  './css/style.css', './js/config.js', './js/api.js', './js/tw-config.js', './js/face.js',
+  './css/style.css', './js/config.js', './js/api.js', './js/tw-config.js', './js/face.js', './js/app-native.js', './js/pwa-install.js', './js/admin-akun.js', './js/admin-shell.js', './js/izin-verifikasi.js',
   './manifest.json', './assets/icon-192.png', './assets/icon-512.png',
   './siswa/beranda.html', './siswa/verifikasi.html', './siswa/riwayat.html', './siswa/izin.html',
   './guru/dashboard.html', './guru/verifikasi-izin.html',
