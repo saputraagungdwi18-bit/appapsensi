@@ -1,0 +1,253 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Verifikasi Check-In — APPSENSI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../js/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link href="../css/style.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/face.js"></script>
+</head>
+<body class="bg-light-background text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col max-w-md mx-auto bg-light-background">
+    <header class="px-gutter-lg pt-gutter-lg pb-gutter-md border-b border-light-border flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h1 id="judul-flow" class="font-headline text-headline-md text-light-on-surface">Verifikasi Check-In</h1>
+        <span id="label-langkah" class="font-label text-label-md text-primary bg-primary-soft px-2.5 py-1 rounded-full">Langkah 1 dari 3</span>
+      </div>
+      <div class="flex items-center justify-between px-2" id="step-dots">
+        <div class="flex flex-col items-center gap-1" data-step="1">
+          <span class="step-dot w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center ring-4 ring-primary-soft">
+            <span class="w-2 h-2 rounded-full bg-on-primary"></span>
+          </span>
+          <span class="font-label text-label-md text-primary">GPS</span>
+        </div>
+        <div class="flex-1 h-0.5 bg-light-border mx-2 -mt-5"></div>
+        <div class="flex flex-col items-center gap-1" data-step="2">
+          <span class="step-dot w-6 h-6 rounded-full bg-light-surface-muted border border-light-border text-light-on-surface-muted flex items-center justify-center">
+            <span class="w-2 h-2 rounded-full bg-light-border-strong"></span>
+          </span>
+          <span class="font-label text-label-md text-light-on-surface-muted">Wajah &amp; Kedip</span>
+        </div>
+        <div class="flex-1 h-0.5 bg-light-border mx-2 -mt-5"></div>
+        <div class="flex flex-col items-center gap-1" data-step="3">
+          <span class="step-dot w-6 h-6 rounded-full bg-light-surface-muted border border-light-border text-light-on-surface-muted flex items-center justify-center">
+            <span class="w-2 h-2 rounded-full bg-light-border-strong"></span>
+          </span>
+          <span class="font-label text-label-md text-light-on-surface-muted">Selesai</span>
+        </div>
+      </div>
+      <div class="w-full h-1 bg-light-surface-muted rounded-full overflow-hidden">
+        <div id="progress-bar" class="w-1/3 h-full bg-primary rounded-full transition-all duration-300"></div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
+      <!-- STATE: GPS -->
+      <div id="state-gps" class="flex-1 flex flex-col items-center justify-center text-center gap-gutter-md">
+        <span class="material-symbols-outlined text-primary text-[48px]">location_searching</span>
+        <p id="gps-status" class="font-body text-body-lg text-light-on-surface">Mengambil lokasi GPS Anda…</p>
+      </div>
+
+      <!-- STATE: Kamera -->
+      <div id="state-camera" class="hidden flex-col gap-gutter-md">
+        <div class="relative w-full h-80 rounded-xl overflow-hidden bg-navy border border-light-border card-shadow">
+          <video id="video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div class="w-44 h-56 oval-guide"></div>
+          </div>
+          <div id="gps-pill" class="absolute top-3 left-3 bg-navy/80 text-on-navy px-3 py-1.5 rounded-full flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-accent"></span>
+            <span class="font-label text-label-md">GPS Diperoleh</span>
+          </div>
+        </div>
+        <article class="bg-light-surface border border-light-border rounded-lg p-gutter-md flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-primary-soft flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-primary text-[22px]">visibility</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <p id="blink-instruksi" class="font-headline text-headline-sm text-light-on-surface">Posisikan wajah di dalam oval, lalu berkedip satu kali</p>
+            <p class="font-label text-label-md text-light-on-surface-muted">Pastikan pencahayaan cukup dan wajah menghadap kamera.</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- STATE: Success -->
+      <div id="state-success" class="hidden flex-1 flex flex-col items-center justify-center text-center gap-gutter-md py-gutter-xl">
+        <div class="w-24 h-24 rounded-full bg-hadir-bg flex items-center justify-center">
+          <span class="material-symbols-outlined text-hadir-text text-[48px]">check_circle</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span class="font-label text-label-md text-hadir-text uppercase" id="label-sukses">Check-In Berhasil</span>
+          <p id="jam-sukses" class="font-headline text-headline-lg text-light-on-surface tabular-nums">--:--</p>
+          <p id="pesan-sukses" class="font-body text-body-md text-light-on-surface-muted max-w-xs">—</p>
+        </div>
+      </div>
+
+      <!-- STATE: Error -->
+      <div id="state-error" class="hidden bg-danger-soft border border-danger rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-start gap-gutter-md">
+          <span class="material-symbols-outlined text-on-danger-soft text-[24px] shrink-0">error</span>
+          <div class="flex flex-col gap-1">
+            <p class="font-headline text-headline-sm text-on-danger-soft">Verifikasi Gagal</p>
+            <p id="pesan-error" class="font-body text-body-md text-on-danger-soft">—</p>
+          </div>
+        </div>
+        <button type="button" id="btn-coba-lagi" class="w-full h-10 rounded-md bg-primary text-on-primary font-label text-label-lg">Coba Lagi</button>
+      </div>
+    </main>
+
+    <footer class="sticky bottom-0 bg-light-background border-t border-light-border px-gutter-lg py-gutter-md flex items-center gap-gutter-md">
+      <button type="button" id="btn-batal" class="flex-1 h-12 rounded-md text-light-on-surface-muted hover:bg-light-surface font-label text-label-lg">Batal</button>
+      <button type="button" id="btn-lanjut" disabled class="flex-1 h-12 rounded-md bg-primary text-on-primary font-label text-label-lg opacity-50">Verifikasi Sekarang</button>
+    </footer>
+  </div>
+
+  <script>
+    const profil = wajibLogin(['siswa']);
+    const mode = new URLSearchParams(location.search).get('mode') || 'checkin'; // checkin | checkout
+    document.getElementById('judul-flow').textContent = mode === 'checkin' ? 'Verifikasi Check-In' : 'Verifikasi Check-Out';
+    document.getElementById('label-sukses').textContent = mode === 'checkin' ? 'Check-In Berhasil' : 'Check-Out Berhasil';
+
+    let lokasi = null, videoStream = null, deskriptorReferensi = null;
+    let loopDeteksi = null, bufferJarak = [], pelacakKedip = null;
+    const JUMLAH_SAMPEL = 5;
+
+    function tampilkanState(nama) {
+      ['gps', 'camera', 'success', 'error'].forEach(s => {
+        const el = document.getElementById('state-' + s);
+        el.classList.toggle('hidden', s !== nama);
+        el.classList.toggle('flex', s === nama);
+      });
+    }
+    function setLangkah(n, total) {
+      document.getElementById('label-langkah').textContent = 'Langkah ' + n + ' dari ' + total;
+      document.getElementById('progress-bar').style.width = Math.round((n / total) * 100) + '%';
+    }
+    function setInstruksi(teks) { document.getElementById('blink-instruksi').textContent = teks; }
+    function aktifkanTombol(aktif) {
+      const b = document.getElementById('btn-lanjut');
+      b.disabled = !aktif;
+      b.classList.toggle('opacity-50', !aktif);
+    }
+
+    // Langkah 1: GPS
+    async function mulaiGPS() {
+      tampilkanState('gps');
+      setLangkah(1, 3);
+      try {
+        lokasi = await ambilLokasiGPS();
+        document.getElementById('gps-status').textContent = 'Lokasi diperoleh. Menyiapkan verifikasi wajah…';
+        setTimeout(mulaiKamera, 400);
+      } catch (e) { tampilkanErr(e.message); }
+    }
+
+    // Langkah 2: kamera + model + deskriptor referensi dari server
+    async function mulaiKamera() {
+      tampilkanState('camera');
+      setLangkah(2, 3);
+      aktifkanTombol(false);
+      try {
+        setInstruksi('Memuat model pengenalan wajah…');
+        await muatModelWajah('../models');
+
+        const ref = await api('absensi.referensiWajah', {});
+        if (!ref.success) throw new Error(ref.message);
+        deskriptorReferensi = ref.data.descriptor;
+
+        videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+        const video = document.getElementById('video');
+        video.srcObject = videoStream;
+        await new Promise(r => video.onloadedmetadata = r);
+
+        bufferJarak = [];
+        pelacakKedip = buatPelacakKedip();
+        setInstruksi('Posisikan wajah di dalam oval, lalu berkedip satu kali');
+        loopDeteksi = setInterval(langkahDeteksi, 250);
+      } catch (e) {
+        tampilkanErr('Verifikasi wajah gagal: ' + e.message);
+      }
+    }
+
+    // Satu putaran deteksi: cocokkan wajah + cek kedipan
+    async function langkahDeteksi() {
+      const video = document.getElementById('video');
+      if (video.readyState < 2) return;
+      const d = await deteksiWajah(video);
+      if (!d) {
+        bufferJarak = [];
+        setInstruksi('Wajah tidak terdeteksi. Pastikan wajah terlihat jelas.');
+        aktifkanTombol(false);
+        return;
+      }
+      const jarak = jarakWajah(d.descriptor, deskriptorReferensi);
+      bufferJarak.push(jarak);
+      if (bufferJarak.length > JUMLAH_SAMPEL) bufferJarak.shift();
+      const sudahBerkedip = pelacakKedip.update(rataEAR(d));
+      const rata = bufferJarak.reduce((a, b) => a + b, 0) / bufferJarak.length;
+
+      if (bufferJarak.length < JUMLAH_SAMPEL) {
+        setInstruksi('Mencocokkan wajah…');
+      } else if (rata > FACE.AMBANG_COCOK) {
+        setInstruksi('Wajah tidak cocok dengan data terdaftar.');
+        aktifkanTombol(false);
+      } else if (!sudahBerkedip) {
+        setInstruksi('Wajah cocok. Silakan berkedip satu kali.');
+        aktifkanTombol(false);
+      } else {
+        setInstruksi('Wajah dan kedipan terverifikasi. Tekan "Verifikasi Sekarang".');
+        aktifkanTombol(true);
+      }
+    }
+
+    function hentikanKamera() {
+      if (loopDeteksi) clearInterval(loopDeteksi);
+      loopDeteksi = null;
+      if (videoStream) videoStream.getTracks().forEach(t => t.stop());
+      videoStream = null;
+    }
+
+    // Langkah 3: kirim bukti ke backend
+    async function verifikasiSekarang() {
+      if (!pelacakKedip || !pelacakKedip.sudahBerkedip() || bufferJarak.length < JUMLAH_SAMPEL) return;
+      const video = document.getElementById('video');
+      const foto = ambilFrameKamera(video);
+      const rataJarak = bufferJarak.reduce((a, b) => a + b, 0) / bufferJarak.length;
+      hentikanKamera();
+
+      aktifkanTombol(false);
+      document.getElementById('btn-lanjut').textContent = 'Memproses…';
+
+      const payload = {
+        lat: lokasi.lat, lng: lokasi.lng, fotoBase64: foto,
+        jarakWajah: Number(rataJarak.toFixed(4)), kedip: true
+      };
+      const res = await api(mode === 'checkin' ? 'absensi.checkin' : 'absensi.checkout', payload);
+
+      if (!res.success) { tampilkanErr(res.message); return; }
+      setLangkah(3, 3);
+      document.getElementById('jam-sukses').textContent = res.data.jam + ' WIB';
+      document.getElementById('pesan-sukses').textContent = res.message;
+      tampilkanState('success');
+      document.getElementById('btn-lanjut').classList.add('hidden');
+      document.getElementById('btn-batal').textContent = 'Kembali ke Beranda';
+    }
+
+    function tampilkanErr(pesan) {
+      hentikanKamera();
+      document.getElementById('pesan-error').textContent = pesan;
+      document.getElementById('btn-lanjut').textContent = 'Verifikasi Sekarang';
+      tampilkanState('error');
+    }
+
+    document.getElementById('btn-lanjut').addEventListener('click', verifikasiSekarang);
+    document.getElementById('btn-coba-lagi').addEventListener('click', () => mulaiGPS());
+    document.getElementById('btn-batal').addEventListener('click', () => { hentikanKamera(); location.href = './beranda.html'; });
+
+    mulaiGPS();
+  </script>
+</body></html>

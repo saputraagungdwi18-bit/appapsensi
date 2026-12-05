@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dashboard Guru — APPSENSI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../js/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link href="../css/style.css" rel="stylesheet">
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <aside class="hidden lg:flex w-60 shrink-0 min-h-screen bg-light-background border-r border-light-border flex-col justify-between py-gutter-lg">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-sm px-gutter-lg">
+          <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">verified_user</span></div>
+          <div class="flex flex-col"><span class="font-headline text-headline-sm">APPSENSI</span><span class="font-label text-label-md text-light-on-surface-muted">Guru / Wali Kelas</span></div>
+        </div>
+        <nav class="flex flex-col gap-1">
+          <a href="./dashboard.html" class="flex items-center gap-3 px-gutter-lg py-2.5 rounded-r-md bg-primary-soft text-primary font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span></a>
+          <a href="./verifikasi-izin.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-light-on-surface-muted hover:text-light-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">fact_check</span><span>Verifikasi Izin</span></a>
+        </nav>
+      </div>
+      <div class="px-gutter-lg pt-gutter-md border-t border-light-border flex flex-col gap-1">
+        <span id="nama-guru" class="font-label text-label-lg">—</span>
+        <button id="btn-logout" class="text-left font-label text-label-md text-light-on-surface-muted hover:text-primary">Keluar</button>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0 pb-16 lg:pb-0">
+      <header class="h-16 bg-light-background border-b border-light-border px-gutter-xl flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <h1 class="font-headline text-headline-md">Kehadiran Kelas <span id="label-kelas">—</span></h1>
+          <span class="flex items-center gap-1.5 ml-2"><span class="w-2 h-2 rounded-full bg-accent pulse-ring"></span><span class="font-label text-label-md text-accent">Live</span></span>
+        </div>
+        <span id="jam-update" class="font-label text-label-md text-light-on-surface-muted"></span>
+      </header>
+
+      <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-lg">
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+          <article class="bg-light-background border-t-4 border-hadir-text border border-light-border rounded-lg p-gutter-lg card-shadow"><span class="font-label text-label-md text-light-on-surface-muted">Hadir</span><p id="stat-hadir" class="font-headline text-headline-lg tabular-nums">0</p></article>
+          <article class="bg-light-background border-t-4 border-izin-text border border-light-border rounded-lg p-gutter-lg card-shadow"><span class="font-label text-label-md text-light-on-surface-muted">Izin</span><p id="stat-izin" class="font-headline text-headline-lg tabular-nums">0</p></article>
+          <article class="bg-light-background border-t-4 border-sakit-text border border-light-border rounded-lg p-gutter-lg card-shadow"><span class="font-label text-label-md text-light-on-surface-muted">Sakit</span><p id="stat-sakit" class="font-headline text-headline-lg tabular-nums">0</p></article>
+          <article class="bg-light-background border-t-4 border-alpa-text border border-light-border rounded-lg p-gutter-lg card-shadow"><span class="font-label text-label-md text-light-on-surface-muted">Alpa</span><p id="stat-alpa" class="font-headline text-headline-lg tabular-nums">0</p></article>
+        </section>
+
+        <section class="bg-light-background border border-light-border rounded-lg card-shadow overflow-hidden">
+          <table class="w-full text-left">
+            <thead class="bg-light-surface"><tr class="font-label text-label-sm uppercase text-light-on-surface-muted">
+              <th class="px-gutter-md py-3">Siswa</th><th class="px-gutter-md py-3">Kelas</th><th class="px-gutter-md py-3">Jam Masuk</th><th class="px-gutter-md py-3">Status</th>
+            </tr></thead>
+            <tbody id="tabel-live"><tr><td colspan="4" class="px-gutter-md py-6"><div class="skeleton h-6"></div></td></tr></tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+
+    <nav aria-label="Navigasi guru" class="lg:hidden fixed bottom-0 left-0 w-full z-30 bg-light-background border-t border-light-border h-16 grid grid-cols-2">
+      <a href="./dashboard.html" class="flex flex-col items-center justify-center text-primary"><span class="material-symbols-outlined">dashboard</span><span class="font-label text-label-md">Dashboard</span></a>
+      <a href="./verifikasi-izin.html" class="flex flex-col items-center justify-center text-light-on-surface-muted"><span class="material-symbols-outlined">fact_check</span><span class="font-label text-label-md">Izin</span></a>
+    </nav>
+  </div>
+
+  <script>
+    const profil = wajibLogin(['guru', 'admin']);
+    const BADGE = { Hadir: 'bg-hadir-bg text-hadir-text', Izin: 'bg-izin-bg text-izin-text', Sakit: 'bg-sakit-bg text-sakit-text', Alpa: 'bg-alpa-bg text-alpa-text' };
+
+    async function muat() {
+      const res = await api('absensi.live', {});
+      if (!res.success) { tampilkanToast(res.message, 'error'); return; }
+      const d = res.data;
+      document.getElementById('stat-hadir').textContent = d.ringkasan.hadir;
+      document.getElementById('stat-izin').textContent = d.ringkasan.izin;
+      document.getElementById('stat-sakit').textContent = d.ringkasan.sakit;
+      document.getElementById('stat-alpa').textContent = d.ringkasan.alpa;
+      document.getElementById('jam-update').textContent = 'Diperbarui ' + new Date(d.diperbarui).toLocaleTimeString('id-ID');
+      document.getElementById('tabel-live').innerHTML = d.daftar.map(s => `
+        <tr class="border-t border-light-border hover:bg-light-surface">
+          <td class="px-gutter-md py-2.5 font-label text-label-lg">${s.nama}</td>
+          <td class="px-gutter-md py-2.5 font-label text-label-md text-light-on-surface-muted">${s.kelas}</td>
+          <td class="px-gutter-md py-2.5 font-body text-body-md tabular-nums">${s.jamMasuk || '--:--'}</td>
+          <td class="px-gutter-md py-2.5"><span class="px-2.5 py-0.5 rounded-full font-label text-label-md ${BADGE[s.status]}">${s.status}</span></td>
+        </tr>`).join('') || '<tr><td colspan="4" class="px-gutter-md py-6 text-center text-light-on-surface-muted">Belum ada data.</td></tr>';
+    }
+
+    document.getElementById('btn-logout').addEventListener('click', async () => { await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html'; });
+
+    if (profil) {
+      document.getElementById('nama-guru').textContent = profil.nama;
+      document.getElementById('label-kelas').textContent = profil.kelas || 'Semua Kelas';
+      muat();
+      // Polling adaptif: lebih jarang saat tab tidak aktif (gas-scale-turbo §4.3)
+      let jeda = 15000;
+      setInterval(() => { if (document.visibilityState === 'visible') muat(); }, jeda);
+    }
+  </script>
+</body></html>

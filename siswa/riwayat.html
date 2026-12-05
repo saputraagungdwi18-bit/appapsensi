@@ -1,0 +1,126 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Riwayat Kehadiran — APPSENSI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../js/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link href="../css/style.css" rel="stylesheet">
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col max-w-md mx-auto bg-light-surface">
+    <header class="sticky top-0 z-20 bg-light-background border-b border-light-border px-gutter-lg h-16 flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded-sm bg-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-on-primary text-[18px]">verified_user</span>
+        </div>
+        <span class="font-headline text-headline-sm text-light-on-surface">APPSENSI</span>
+      </div>
+      <span id="label-kelas" class="font-label text-label-md text-light-on-surface-muted">—</span>
+    </header>
+
+    <main class="flex-1 px-gutter-lg py-gutter-xl pb-28 flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between">
+        <h1 class="font-headline text-headline-md text-light-on-surface">Riwayat Kehadiran</h1>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm overflow-x-auto pb-1" id="filter-chips">
+        <button data-filter="semua" class="chip px-4 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md shrink-0">Semua</button>
+        <button data-filter="Hadir" class="chip px-4 py-1.5 rounded-full bg-light-background border border-light-border text-light-on-surface-muted font-label text-label-md shrink-0">Hadir</button>
+        <button data-filter="Izin" class="chip px-4 py-1.5 rounded-full bg-light-background border border-light-border text-light-on-surface-muted font-label text-label-md shrink-0">Izin</button>
+        <button data-filter="Sakit" class="chip px-4 py-1.5 rounded-full bg-light-background border border-light-border text-light-on-surface-muted font-label text-label-md shrink-0">Sakit</button>
+        <button data-filter="Alpa" class="chip px-4 py-1.5 rounded-full bg-light-background border border-light-border text-light-on-surface-muted font-label text-label-md shrink-0">Alpa</button>
+      </div>
+
+      <section class="grid grid-cols-3 gap-gutter-sm items-stretch">
+        <article class="bg-light-background border border-light-border rounded-lg p-gutter-md card-shadow flex flex-col items-center justify-center text-center gap-0.5">
+          <span id="jml-hadir" class="font-headline text-headline-md text-hadir-text tabular-nums">0</span>
+          <span class="font-label text-label-md text-light-on-surface-muted">Hadir</span>
+        </article>
+        <article class="bg-light-background border border-light-border rounded-lg p-gutter-md card-shadow flex flex-col items-center justify-center text-center gap-0.5">
+          <span id="jml-izin" class="font-headline text-headline-md text-izin-text tabular-nums">0</span>
+          <span class="font-label text-label-md text-light-on-surface-muted">Izin</span>
+        </article>
+        <article class="bg-light-background border border-light-border rounded-lg p-gutter-md card-shadow flex flex-col items-center justify-center text-center gap-0.5">
+          <span id="jml-alpa" class="font-headline text-headline-md text-alpa-text tabular-nums">0</span>
+          <span class="font-label text-label-md text-light-on-surface-muted">Alpa</span>
+        </article>
+      </section>
+
+      <section id="daftar-riwayat" class="flex flex-col gap-gutter-sm">
+        <div class="skeleton h-20"></div>
+        <div class="skeleton h-20"></div>
+      </section>
+    </main>
+
+    <nav aria-label="Navigasi siswa" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-light-background border-t border-light-border h-16 px-gutter-md grid grid-cols-4 items-center">
+      <a href="./beranda.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]">home</span><span class="font-label text-label-md">Beranda</span>
+      </a>
+      <a href="./riwayat.html" class="flex flex-col items-center justify-center gap-0.5 text-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings:'FILL' 1,'wght' 400;">history</span><span class="font-label text-label-md">Riwayat</span>
+      </a>
+      <a href="./izin.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]">event_note</span><span class="font-label text-label-md">Izin</span>
+      </a>
+      <a href="#" id="btn-logout" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]">logout</span><span class="font-label text-label-md">Keluar</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    const profil = wajibLogin(['siswa']);
+    let riwayatSemua = [];
+
+    const BADGE = {
+      Hadir: 'bg-hadir-bg text-hadir-text', Izin: 'bg-izin-bg text-izin-text',
+      Sakit: 'bg-sakit-bg text-sakit-text', Alpa: 'bg-alpa-bg text-alpa-text'
+    };
+
+    function render(filter) {
+      const box = document.getElementById('daftar-riwayat');
+      const data = filter === 'semua' ? riwayatSemua : riwayatSemua.filter(r => r.status === filter);
+      if (!data.length) {
+        box.innerHTML = '<div class="flex flex-col items-center text-center gap-2 py-gutter-xl"><span class="material-symbols-outlined text-[36px] text-light-on-surface-muted">calendar_month</span><p class="font-label text-label-md text-light-on-surface-muted">Belum ada data kehadiran.</p></div>';
+        return;
+      }
+      box.innerHTML = data.map(r => `
+        <article class="bg-light-background border border-light-border rounded-lg p-gutter-lg card-shadow flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-lg text-light-on-surface">${new Date(r.tanggal).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span>
+            <p class="font-body text-body-md text-light-on-surface-muted tabular-nums">${r.jamMasuk ? 'Masuk ' + r.jamMasuk : ''}${r.jamPulang ? ' • Pulang ' + r.jamPulang : ''}</p>
+          </div>
+          <span class="inline-flex items-center px-3 py-1 rounded-full font-label text-label-md ${BADGE[r.status] || 'bg-pending-bg text-pending-text'}">${r.status}</span>
+        </article>
+      `).join('');
+    }
+
+    document.getElementById('filter-chips').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      document.querySelectorAll('.chip').forEach(c => c.className = 'chip px-4 py-1.5 rounded-full bg-light-background border border-light-border text-light-on-surface-muted font-label text-label-md shrink-0');
+      btn.className = 'chip px-4 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md shrink-0';
+      render(btn.dataset.filter);
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', async (e) => {
+      e.preventDefault(); await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html';
+    });
+
+    (async function muat() {
+      if (!profil) return;
+      document.getElementById('label-kelas').textContent = profil.kelas || '';
+      const res = await api('absensi.history', {});
+      if (!res.success) { tampilkanToast(res.message, 'error'); return; }
+      riwayatSemua = res.data.riwayat;
+      document.getElementById('jml-hadir').textContent = res.data.ringkasan.hadir;
+      document.getElementById('jml-izin').textContent = res.data.ringkasan.izin;
+      document.getElementById('jml-alpa').textContent = res.data.ringkasan.alpa;
+      render('semua');
+    })();
+  </script>
+</body></html>

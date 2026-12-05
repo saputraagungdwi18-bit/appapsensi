@@ -1,0 +1,195 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Beranda Siswa — APPSENSI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../js/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link href="../css/style.css" rel="stylesheet">
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col max-w-md mx-auto bg-light-surface">
+    <header class="sticky top-0 z-20 bg-light-background border-b border-light-border px-gutter-lg h-16 flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded-sm bg-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-on-primary text-[18px]">verified_user</span>
+        </div>
+        <span class="font-headline text-headline-sm text-light-on-surface">APPSENSI</span>
+      </div>
+      <span id="label-kelas" class="font-label text-label-md text-light-on-surface-muted">—</span>
+    </header>
+
+    <main class="flex-1 px-gutter-lg py-gutter-xl pb-28 flex flex-col gap-gutter-lg">
+      <section class="flex flex-col gap-0.5">
+        <h1 id="label-sapaan" class="font-headline text-headline-md text-light-on-surface">Hi,</h1>
+        <p id="label-tanggal" class="font-label text-label-md text-light-on-surface-muted">—</p>
+      </section>
+
+      <article class="bg-light-background border border-light-border rounded-lg p-gutter-lg card-shadow flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5">
+            <span class="font-label text-label-md text-light-on-surface-muted">Status Kehadiran Hari Ini</span>
+            <p id="status-subtitle" class="font-headline text-headline-sm text-light-on-surface">Memuat…</p>
+          </div>
+          <span id="status-badge" class="inline-flex items-center px-3 py-1 rounded-full bg-pending-bg text-pending-text font-label text-label-md">Menunggu</span>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md pt-gutter-sm border-t border-light-border">
+          <div class="flex flex-col gap-0.5">
+            <span class="font-label text-label-md text-light-on-surface-muted">Jam Masuk</span>
+            <span id="jam-masuk" class="font-body text-body-lg text-light-on-surface tabular-nums font-medium">--:--</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="font-label text-label-md text-light-on-surface-muted">Jam Pulang</span>
+            <span id="jam-pulang" class="font-body text-body-lg text-light-on-surface tabular-nums font-medium">--:--</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="bg-light-background border border-light-border rounded-lg p-gutter-lg card-shadow flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-primary-soft flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-primary text-[20px]">location_on</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-center gap-2">
+              <span id="geo-dot" class="w-2.5 h-2.5 rounded-full bg-light-border-strong inline-block"></span>
+              <span id="geo-label" class="font-label text-label-lg text-light-on-surface">Mengecek lokasi…</span>
+            </div>
+            <p id="geo-detail" class="font-label text-label-md text-light-on-surface-muted tabular-nums">—</p>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-light-on-surface-muted text-[20px]">gps_fixed</span>
+      </article>
+
+      <section class="flex flex-col items-center justify-center py-gutter-md gap-gutter-lg">
+        <div class="relative flex items-center justify-center">
+          <span id="pulse" class="absolute w-40 h-40 rounded-full bg-primary pulse-ring pointer-events-none"></span>
+          <button id="btn-checkin" type="button" class="relative z-10 w-40 h-40 rounded-full bg-primary text-on-primary card-shadow flex flex-col items-center justify-center gap-1.5 hover:opacity-95 transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-[32px]">face</span>
+            <span class="font-label text-label-lg tracking-wide">CHECK IN</span>
+          </button>
+        </div>
+
+        <button id="btn-checkout" type="button" disabled class="w-full max-w-xs h-12 rounded-md bg-light-surface-muted text-light-on-surface-muted border border-light-border font-label text-label-lg cursor-not-allowed flex items-center justify-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px]">logout</span>
+          <span>CHECK OUT</span>
+        </button>
+        <p id="checkout-hint" class="font-label text-label-md text-light-on-surface-muted text-center">
+          Tombol Check Out aktif setelah Anda melakukan Check In.
+        </p>
+      </section>
+    </main>
+
+    <nav aria-label="Navigasi siswa" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-light-background border-t border-light-border h-16 px-gutter-md grid grid-cols-4 items-center">
+      <a href="./beranda.html" class="flex flex-col items-center justify-center gap-0.5 text-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings:'FILL' 1,'wght' 400;">home</span>
+        <span class="font-label text-label-md">Beranda</span>
+      </a>
+      <a href="./riwayat.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]">history</span>
+        <span class="font-label text-label-md">Riwayat</span>
+      </a>
+      <a href="./izin.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]">event_note</span>
+        <span class="font-label text-label-md">Izin</span>
+      </a>
+      <a href="#" id="btn-logout" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]">logout</span>
+        <span class="font-label text-label-md">Keluar</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    const profil = wajibLogin(['siswa']);
+    let sudahCheckin = false;
+
+    function fmtTanggal(d) {
+      return d.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    async function muatHalaman() {
+      if (!profil) return;
+      document.getElementById('label-sapaan').textContent = 'Hi, ' + profil.nama;
+      document.getElementById('label-kelas').textContent = profil.kelas || '';
+      document.getElementById('label-tanggal').textContent = fmtTanggal(new Date()) + ' • NIS ' + profil.username;
+
+      const today = await api('absensi.today', {});
+      if (today.success) {
+        if (today.data.status === 'Hadir' && !today.data.jamPulang) {
+          tandaiSudahCheckin(today.data.jamMasuk);
+        } else if (today.data.jamPulang) {
+          document.getElementById('status-badge').className = 'inline-flex items-center px-3 py-1 rounded-full bg-hadir-bg text-hadir-text font-label text-label-md';
+          document.getElementById('status-badge').textContent = 'Hadir';
+          document.getElementById('status-subtitle').textContent = 'Absensi Hari Ini Selesai';
+          document.getElementById('jam-masuk').textContent = today.data.jamMasuk || '--:--';
+          document.getElementById('jam-pulang').textContent = today.data.jamPulang || '--:--';
+          document.getElementById('btn-checkin').disabled = true;
+          document.getElementById('btn-checkin').classList.add('opacity-50');
+          document.getElementById('pulse').classList.add('hidden');
+        } else {
+          document.getElementById('status-subtitle').textContent = 'Belum Absen Masuk';
+        }
+      }
+      cekZonaSekolah();
+    }
+
+    function tandaiSudahCheckin(jam) {
+      sudahCheckin = true;
+      const badge = document.getElementById('status-badge');
+      badge.className = 'inline-flex items-center px-3 py-1 rounded-full bg-hadir-bg text-hadir-text font-label text-label-md';
+      badge.textContent = 'Hadir';
+      document.getElementById('status-subtitle').textContent = 'Sudah Absen Masuk';
+      document.getElementById('jam-masuk').textContent = jam || '--:--';
+      document.getElementById('pulse').classList.add('hidden');
+      const out = document.getElementById('btn-checkout');
+      out.disabled = false;
+      out.classList.remove('bg-light-surface-muted', 'text-light-on-surface-muted', 'cursor-not-allowed');
+      out.classList.add('bg-light-background', 'text-light-on-surface', 'border', 'border-light-border');
+      document.getElementById('checkout-hint').textContent = 'Check-in terverifikasi di dalam zona sekolah.';
+    }
+
+    async function cekZonaSekolah() {
+      try {
+        const lok = await ambilLokasiGPS();
+        const lokasiRes = await api('lokasi.list', {});
+        if (!lokasiRes.success || !lokasiRes.data.length) return;
+        let terdekat = null, jarakMin = Infinity;
+        lokasiRes.data.forEach(l => {
+          const R = 6371000, toRad = d => d * Math.PI / 180;
+          const dLat = toRad(l.lat - lok.lat), dLng = toRad(l.lng - lok.lng);
+          const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lok.lat))*Math.cos(toRad(l.lat))*Math.sin(dLng/2)**2;
+          const j = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+          if (j < jarakMin) { jarakMin = j; terdekat = l; }
+        });
+        const didalam = jarakMin <= terdekat.radius + 20;
+        document.getElementById('geo-dot').className = 'w-2.5 h-2.5 rounded-full inline-block ' + (didalam ? 'bg-accent' : 'bg-danger');
+        document.getElementById('geo-label').textContent = didalam ? 'Di Dalam Zona Sekolah' : 'Di Luar Zona Sekolah';
+        document.getElementById('geo-detail').textContent = 'Jarak: ' + Math.round(jarakMin) + ' m dari ' + terdekat.nama + ' (Maks ' + terdekat.radius + ' m)';
+      } catch (e) {
+        document.getElementById('geo-label').textContent = 'GPS tidak aktif';
+        document.getElementById('geo-detail').textContent = e.message;
+      }
+    }
+
+    document.getElementById('btn-checkin').addEventListener('click', () => {
+      if (sudahCheckin) return;
+      location.href = './verifikasi.html?mode=checkin';
+    });
+    document.getElementById('btn-checkout').addEventListener('click', () => {
+      if (document.getElementById('btn-checkout').disabled) return;
+      location.href = './verifikasi.html?mode=checkout';
+    });
+    document.getElementById('btn-logout').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await api('auth.logout', {});
+      Sesi.hapus();
+      location.href = '../index.html';
+    });
+
+    muatHalaman();
+  </script>
+</body></html>

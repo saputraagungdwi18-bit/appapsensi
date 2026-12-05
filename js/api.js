@@ -1,0 +1,120 @@
+// Daftarkan Service Worker PWA di setiap halaman (path relatif terhadap halaman masing-masing)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    const dalamSubfolder = /\/(siswa|guru|admin)\//.test(location.pathname);
+    const prefix = dalamSubfolder ? '../' : './';
+    navigator.serviceWorker.register(prefix + 'sw.js').catch(() => {});
+  });
+}
+
+/**
+ * js/api.js — Lapisan komunikasi ke backend APPSENSI (GAS REST API).
+ * Aturan CORS GAS: POST WAJIB 'Content-Type': 'text/plain;charset=utf-8'.
+ * Pola performa: dedupe request GET yang identik sedang "in-flight" (gas-scale-turbo §4.1).
+ */
+const Sesi = {
+  KEY: 'appsensi_sesi',
+  simpan(token, profil) {
+    localStorage.setItem(this.KEY, JSON.stringify({ token, profil, waktu: Date.now() }));
+  },
+  ambil() {
+    try { return JSON.parse(localStorage.getItem(this.KEY) || 'null'); } catch (e) { return null; }
+  },
+  hapus() { localStorage.removeItem(this.KEY); },
+  token() { const s = this.ambil(); return s ? s.token : null; },
+  profil() { const s = this.ambil(); return s ? s.profil : null; }
+};
+
+// Jaga setiap halaman role: panggil di awal setiap halaman terproteksi.
+function wajibLogin(roleDiizinkan) {
+  const s = Sesi.ambil();
+  if (!s || !s.token) { location.href = pathKeLogin_(); return null; }
+  if (roleDiizinkan && roleDiizinkan.indexOf(s.profil.role) === -1) {
+    alert('Anda tidak memiliki akses ke halaman ini.');
+    location.href = pathKeLogin_();
+    return null;
+  }
+  return s.profil;
+}
+function pathKeLogin_() {
+  const dalamSubfolder = /\/(siswa|guru|admin)\//.test(location.pathname);
+  return (dalamSubfolder ? '../' : './') + 'index.html';
+}
+
+const _inflight = {};
+let _writeEpoch = 0;
+
+async function api(action, data) {
+  const isRead = /^(auth\.me|siswa\.list|lokasi\.list|absensi\.today|absensi\.history|absensi\.live|izin\.list|laporan\.)/.test(action);
+  if (!isRead) { _writeEpoch++; return apiRun_(action, data); }
+  const k = _writeEpoch + '|' + action + '|' + JSON.stringify(data || {});
+  if (_inflight[k]) return _inflight[k];
+  const p = apiRun_(action, data);
+  _inflight[k] = p;
+  p.finally(() => { delete _inflight[k]; });
+  return p;
+}
+
+async function apiRun_(action, data) {
+  try {
+    const res = await fetch(window.APP_CONFIG.GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // WAJIB text/plain (hindari CORS preflight)
+      body: JSON.stringify({ action, data: data || {}, token: Sesi.token() })
+    });
+    const json = await res.json();
+    if (json.success === false && /Sesi tidak valid/.test(json.message || '')) {
+      Sesi.hapus();
+      location.href = pathKeLogin_();
+    }
+    return json;
+  } catch (err) {
+    return { success: false, message: 'Gagal terhubung ke server. Periksa koneksi internet Anda.' };
+  }
+}
+
+// Toast sederhana (dipakai semua halaman) — butuh elemen <div id="toast-container"> di body.
+function tampilkanToast(pesan, jenis) {
+  jenis = jenis || 'info';
+  const warna = {
+    success: ['bg-hadir-bg', 'text-hadir-text'],
+    error: ['bg-danger-soft', 'text-on-danger-soft'],
+    info: ['bg-sakit-bg', 'text-sakit-text'],
+    warning: ['bg-izin-bg', 'text-izin-text']
+  }[jenis] || ['bg-pending-bg', 'text-pending-text'];
+
+  let box = document.getElementById('toast-container');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'toast-container';
+    box.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 items-center';
+    document.body.appendChild(box);
+  }
+  const el = document.createElement('div');
+  el.className = 'px-4 py-2.5 rounded-md card-shadow font-label text-label-md ' + warna[0] + ' ' + warna[1];
+  el.textContent = pesan;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// Kompres gambar dari <video>/canvas ke base64 JPEG kecil sebelum dikirim (PRD §6: ukuran payload)
+function ambilFrameKamera(videoEl, maxWidth) {
+  maxWidth = maxWidth || 480;
+  const scale = Math.min(1, maxWidth / videoEl.videoWidth);
+  const canvas = document.createElement('canvas');
+  canvas.width = videoEl.videoWidth * scale;
+  canvas.height = videoEl.videoHeight * scale;
+  canvas.getContext('2d').drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.7);
+}
+
+function ambilLokasiGPS() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error('Perangkat tidak mendukung GPS.'));
+    navigator.geolocation.getCurrentPosition(
+      pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, akurasi: pos.coords.accuracy }),
+      err => reject(new Error('Gagal mengambil lokasi GPS: ' + err.message)),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  });
+}

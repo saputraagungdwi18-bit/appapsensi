@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dashboard Admin — APPSENSI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../js/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link href="../css/style.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <style>.admin-nav-active{background-color:rgba(79,70,229,.15);border-left:3px solid #4F46E5;}</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <aside class="hidden lg:flex w-60 shrink-0 min-h-screen bg-navy text-on-navy flex-col justify-between py-gutter-lg">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-sm px-gutter-lg">
+          <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">verified_user</span></div>
+          <div class="flex flex-col"><span class="font-headline text-headline-sm text-on-navy">APPSENSI</span><span class="font-label text-label-md text-navy-muted">Admin &amp; TU</span></div>
+        </div>
+        <nav class="flex flex-col gap-1">
+          <a href="./dashboard.html" class="admin-nav-active flex items-center gap-3 px-gutter-lg py-2.5 text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span></a>
+          <a href="./siswa.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-navy-muted hover:text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">group</span><span>Data Siswa</span></a>
+          <a href="./lokasi.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-navy-muted hover:text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">location_on</span><span>Lokasi &amp; Radius</span></a>
+          <a href="./laporan.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-navy-muted hover:text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">assessment</span><span>Laporan</span></a>
+        </nav>
+      </div>
+      <div class="px-gutter-lg pt-gutter-md border-t border-dark-border flex flex-col gap-1">
+        <span id="nama-admin" class="font-label text-label-lg text-on-navy">—</span>
+        <button id="btn-logout" class="text-left font-label text-label-md text-navy-muted hover:text-on-navy">Keluar</button>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-light-background border-b border-light-border px-gutter-xl flex items-center justify-between">
+        <h1 class="font-headline text-headline-md">Dashboard Sekolah</h1>
+      </header>
+      <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-lg">
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+          <article class="bg-light-background border border-light-border rounded-lg p-gutter-lg card-shadow flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-primary-soft flex items-center justify-center"><span class="material-symbols-outlined text-primary">how_to_reg</span></div>
+            <div><span class="font-label text-label-md text-light-on-surface-muted">Hadir Hari Ini</span><p id="stat-hadir" class="font-headline text-headline-md tabular-nums">0</p></div>
+          </article>
+          <article class="bg-light-background border border-light-border rounded-lg p-gutter-lg card-shadow flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-primary-soft flex items-center justify-center"><span class="material-symbols-outlined text-primary">event_note</span></div>
+            <div><span class="font-label text-label-md text-light-on-surface-muted">Izin</span><p id="stat-izin" class="font-headline text-headline-md tabular-nums">0</p></div>
+          </article>
+          <article class="bg-light-background border border-light-border rounded-lg p-gutter-lg card-shadow flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-primary-soft flex items-center justify-center"><span class="material-symbols-outlined text-primary">sick</span></div>
+            <div><span class="font-label text-label-md text-light-on-surface-muted">Sakit</span><p id="stat-sakit" class="font-headline text-headline-md tabular-nums">0</p></div>
+          </article>
+          <article class="bg-light-background border border-light-border rounded-lg p-gutter-lg card-shadow flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-primary-soft flex items-center justify-center"><span class="material-symbols-outlined text-primary">person_off</span></div>
+            <div><span class="font-label text-label-md text-light-on-surface-muted">Alpa</span><p id="stat-alpa" class="font-headline text-headline-md tabular-nums">0</p></div>
+          </article>
+        </section>
+
+        <section class="bg-light-background border border-light-border rounded-lg p-gutter-lg card-shadow">
+          <h2 class="font-headline text-headline-sm mb-gutter-md">Tren Kehadiran 14 Hari Terakhir</h2>
+          <canvas id="chart-tren" height="90"></canvas>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const profil = wajibLogin(['admin']);
+    document.getElementById('btn-logout').addEventListener('click', async () => { await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html'; });
+
+    (async function muat() {
+      if (!profil) return;
+      document.getElementById('nama-admin').textContent = profil.nama;
+      const dari = new Date(); dari.setDate(dari.getDate() - 14);
+      const res = await api('laporan.summary', { dari: dari.toISOString().slice(0, 10) });
+      if (!res.success) { tampilkanToast(res.message, 'error'); return; }
+      document.getElementById('stat-hadir').textContent = res.data.ringkasan.hadir;
+      document.getElementById('stat-izin').textContent = res.data.ringkasan.izin;
+      document.getElementById('stat-sakit').textContent = res.data.ringkasan.sakit;
+      document.getElementById('stat-alpa').textContent = res.data.ringkasan.alpa;
+
+      new Chart(document.getElementById('chart-tren'), {
+        type: 'bar',
+        data: {
+          labels: res.data.tren.map(t => t.tanggal.slice(5)),
+          datasets: [{ label: 'Hadir', data: res.data.tren.map(t => t.hadir), backgroundColor: '#4F46E5', borderRadius: 4 }]
+        },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+      });
+    })();
+  </script>
+</body></html>

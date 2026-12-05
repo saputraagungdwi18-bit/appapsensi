@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Data Siswa — APPSENSI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../js/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link href="../css/style.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/face.js"></script>
+  <style>.admin-nav-active{background-color:rgba(79,70,229,.15);border-left:3px solid #4F46E5;}</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <aside class="hidden lg:flex w-60 shrink-0 min-h-screen bg-navy text-on-navy flex-col justify-between py-gutter-lg">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-sm px-gutter-lg">
+          <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">verified_user</span></div>
+          <div class="flex flex-col"><span class="font-headline text-headline-sm text-on-navy">APPSENSI</span><span class="font-label text-label-md text-navy-muted">Admin &amp; TU</span></div>
+        </div>
+        <nav class="flex flex-col gap-1">
+          <a href="./dashboard.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-navy-muted hover:text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span></a>
+          <a href="./siswa.html" class="admin-nav-active flex items-center gap-3 px-gutter-lg py-2.5 text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">group</span><span>Data Siswa</span></a>
+          <a href="./lokasi.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-navy-muted hover:text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">location_on</span><span>Lokasi &amp; Radius</span></a>
+          <a href="./laporan.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-navy-muted hover:text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">assessment</span><span>Laporan</span></a>
+        </nav>
+      </div>
+      <div class="px-gutter-lg pt-gutter-md border-t border-dark-border flex flex-col gap-1">
+        <span id="nama-admin" class="font-label text-label-lg text-on-navy">—</span>
+        <button id="btn-logout" class="text-left font-label text-label-md text-navy-muted hover:text-on-navy">Keluar</button>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-light-background border-b border-light-border px-gutter-xl flex items-center justify-between">
+        <h1 class="font-headline text-headline-md">Manajemen Data Siswa</h1>
+        <button id="btn-tambah" class="h-10 px-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg">+ Tambah Siswa</button>
+      </header>
+      <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <input id="cari" placeholder="Cari nama atau NIS…" class="h-10 px-3 rounded border border-light-border flex-1 max-w-xs">
+        </div>
+        <section class="bg-light-background border border-light-border rounded-lg card-shadow overflow-hidden overflow-x-auto">
+          <table class="w-full text-left">
+            <thead class="bg-light-surface"><tr class="font-label text-label-sm uppercase text-light-on-surface-muted">
+              <th class="px-gutter-md py-3">NIS</th><th class="px-gutter-md py-3">Nama</th><th class="px-gutter-md py-3">Kelas</th><th class="px-gutter-md py-3">Status</th><th class="px-gutter-md py-3">Aksi</th>
+            </tr></thead>
+            <tbody id="tabel-siswa"><tr><td colspan="5" class="px-gutter-md py-6"><div class="skeleton h-6"></div></td></tr></tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Tambah/Edit -->
+  <div id="modal" class="hidden fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-gutter-md">
+    <form id="form-siswa" class="bg-light-background rounded-lg p-gutter-xl w-full max-w-lg flex flex-col gap-gutter-md card-shadow">
+      <h2 id="judul-modal" class="font-headline text-headline-md">Tambah Siswa</h2>
+      <input type="hidden" id="siswa-nis-asli">
+      <div class="grid grid-cols-2 gap-gutter-md">
+        <label class="flex flex-col gap-1"><span class="font-label text-label-md">NIS</span><input id="f-nis" required class="h-10 px-3 rounded border border-light-border tabular-nums"></label>
+        <label class="flex flex-col gap-1"><span class="font-label text-label-md">Nama Lengkap</span><input id="f-nama" required class="h-10 px-3 rounded border border-light-border"></label>
+        <label class="flex flex-col gap-1"><span class="font-label text-label-md">Kelas</span><input id="f-kelas" required class="h-10 px-3 rounded border border-light-border"></label>
+        <label class="flex flex-col gap-1"><span class="font-label text-label-md">Email</span><input id="f-email" type="email" class="h-10 px-3 rounded border border-light-border"></label>
+      </div>
+      <div class="flex flex-col gap-2 border border-light-border rounded-lg p-gutter-md">
+        <span class="font-label text-label-lg">Foto Wajah Referensi</span>
+        <span class="font-label text-label-md text-light-on-surface-muted">Foto wajah depan, satu orang, pencahayaan cukup. Dipakai untuk verifikasi absensi.</span>
+        <input id="f-foto" type="file" accept="image/jpeg,image/png" class="text-label-md">
+        <img id="preview-foto" class="hidden w-24 h-24 rounded-full object-cover border border-light-border" alt="Pratinjau">
+        <p id="status-wajah" class="font-label text-label-md text-light-on-surface-muted">Belum ada foto baru.</p>
+        <input type="hidden" id="f-descriptor">
+      </div>
+      <label class="flex items-center justify-between pt-1">
+        <span class="font-label text-label-lg">Status Aktif</span>
+        <input id="f-aktif" type="checkbox" checked class="w-5 h-5 accent-primary">
+      </label>
+      <div class="flex justify-end gap-gutter-md pt-gutter-md border-t border-light-border">
+        <button type="button" id="btn-batal-modal" class="h-10 px-gutter-lg rounded-md border border-light-border">Batal</button>
+        <button type="submit" class="h-10 px-gutter-lg rounded-md bg-primary text-on-primary font-label text-label-lg">Simpan</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const profil = wajibLogin(['admin']);
+    let semuaSiswa = [];
+
+    async function muat() {
+      const res = await api('siswa.list', {});
+      if (!res.success) return;
+      semuaSiswa = res.data;
+      render(semuaSiswa);
+    }
+    function render(data) {
+      document.getElementById('tabel-siswa').innerHTML = data.map(s => `
+        <tr class="border-t border-light-border hover:bg-light-surface group">
+          <td class="px-gutter-md py-2.5 tabular-nums">${s.nis}</td>
+          <td class="px-gutter-md py-2.5 font-label text-label-lg">${s.nama}</td>
+          <td class="px-gutter-md py-2.5">${s.kelas}</td>
+          <td class="px-gutter-md py-2.5"><span class="px-2.5 py-0.5 rounded-full font-label text-label-md ${s.aktif ? 'bg-hadir-bg text-hadir-text' : 'bg-pending-bg text-pending-text'}">${s.aktif ? 'Aktif' : 'Nonaktif'}</span></td>
+          <td class="px-gutter-md py-2.5 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button onclick="editSiswa('${s.nis}')" class="text-primary"><span class="material-symbols-outlined text-[20px]">edit</span></button>
+            <button onclick="hapusSiswa('${s.nis}')" class="text-danger"><span class="material-symbols-outlined text-[20px]">delete</span></button>
+          </td>
+        </tr>`).join('') || '<tr><td colspan="5" class="px-gutter-md py-6 text-center text-light-on-surface-muted">Belum ada data siswa.</td></tr>';
+    }
+    document.getElementById('cari').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase();
+      render(semuaSiswa.filter(s => s.nama.toLowerCase().includes(q) || String(s.nis).includes(q)));
+    });
+
+    function bukaModal(judul) { document.getElementById('judul-modal').textContent = judul; document.getElementById('modal').classList.remove('hidden'); document.getElementById('modal').classList.add('flex'); }
+    function tutupModal() { document.getElementById('modal').classList.add('hidden'); document.getElementById('form-siswa').reset(); document.getElementById('siswa-nis-asli').value = ''; document.getElementById('f-nis').disabled = false; document.getElementById('f-descriptor').value = ''; document.getElementById('preview-foto').classList.add('hidden'); document.getElementById('status-wajah').textContent = 'Belum ada foto baru.'; }
+
+    document.getElementById('btn-tambah').addEventListener('click', () => bukaModal('Tambah Siswa'));
+    document.getElementById('btn-batal-modal').addEventListener('click', tutupModal);
+
+    window.editSiswa = function (nis) {
+      const s = semuaSiswa.find(x => x.nis === nis);
+      document.getElementById('f-nis').value = s.nis; document.getElementById('f-nis').disabled = true;
+      document.getElementById('f-nama').value = s.nama;
+      document.getElementById('f-kelas').value = s.kelas;
+      document.getElementById('f-email').value = s.email;
+      document.getElementById('f-aktif').checked = !!s.aktif;
+      document.getElementById('siswa-nis-asli').value = nis;
+      bukaModal('Edit Siswa');
+    };
+    window.hapusSiswa = async function (nis) {
+      if (!confirm('Hapus data siswa ' + nis + '?')) return;
+      const res = await api('siswa.delete', { nis });
+      tampilkanToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) muat();
+    };
+
+    // Foto wajah -> deskriptor di browser admin (dikirim ke server, tidak disimpan sebagai gambar wajah di Sheets)
+    document.getElementById('f-foto').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      const status = document.getElementById('status-wajah');
+      document.getElementById('f-descriptor').value = '';
+      if (!file) return;
+      status.textContent = 'Memproses foto…';
+      const url = URL.createObjectURL(file);
+      const img = document.getElementById('preview-foto');
+      img.src = url; img.classList.remove('hidden');
+      try {
+        await muatModelWajah('../models');
+        const img2 = new Image(); img2.src = url;
+        await img2.decode();
+        const d = await deteksiWajah(img2);
+        if (!d) { status.textContent = 'Wajah tidak terdeteksi. Coba foto lain.'; return; }
+        document.getElementById('f-descriptor').value = JSON.stringify(d.descriptor);
+        status.textContent = 'Wajah terdeteksi dan siap disimpan.';
+      } catch (err) {
+        status.textContent = 'Gagal memproses foto: ' + err.message;
+      }
+    });
+
+    document.getElementById('form-siswa').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const descStr = document.getElementById('f-descriptor').value;
+      const res = await api('siswa.save', {
+        nis: document.getElementById('f-nis').value.trim(),
+        nama: document.getElementById('f-nama').value.trim(),
+        kelas: document.getElementById('f-kelas').value.trim(),
+        email: document.getElementById('f-email').value.trim(),
+        aktif: document.getElementById('f-aktif').checked,
+        faceDescriptor: descStr ? JSON.parse(descStr) : null
+      });
+      tampilkanToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) { tutupModal(); muat(); }
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', async () => { await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html'; });
+    if (profil) { document.getElementById('nama-admin').textContent = profil.nama; muat(); }
+  </script>
+</body></html>

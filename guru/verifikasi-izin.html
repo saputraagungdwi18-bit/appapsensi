@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Verifikasi Izin — APPSENSI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../js/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link href="../css/style.css" rel="stylesheet">
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <aside class="hidden lg:flex w-60 shrink-0 min-h-screen bg-light-background border-r border-light-border flex-col justify-between py-gutter-lg">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-sm px-gutter-lg">
+          <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">verified_user</span></div>
+          <div class="flex flex-col"><span class="font-headline text-headline-sm">APPSENSI</span><span class="font-label text-label-md text-light-on-surface-muted">Guru / Wali Kelas</span></div>
+        </div>
+        <nav class="flex flex-col gap-1">
+          <a href="./dashboard.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-light-on-surface-muted hover:text-light-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span></a>
+          <a href="./verifikasi-izin.html" class="flex items-center gap-3 px-gutter-lg py-2.5 rounded-r-md bg-primary-soft text-primary font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">fact_check</span><span>Verifikasi Izin</span></a>
+        </nav>
+      </div>
+      <div class="px-gutter-lg pt-gutter-md border-t border-light-border flex flex-col gap-1">
+        <span id="nama-guru" class="font-label text-label-lg">—</span>
+        <button id="btn-logout" class="text-left font-label text-label-md text-light-on-surface-muted hover:text-primary">Keluar</button>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0 pb-16 lg:pb-0">
+      <header class="h-16 bg-light-background border-b border-light-border px-gutter-xl flex items-center"><h1 class="font-headline text-headline-md">Verifikasi Izin &amp; Sakit</h1></header>
+      <main class="flex-1 p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <section class="lg:col-span-5 flex flex-col gap-gutter-md">
+          <div class="flex gap-1 bg-light-surface-muted rounded-full p-1 w-fit" id="segmented">
+            <button data-status="Menunggu" class="seg px-4 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md">Menunggu</button>
+            <button data-status="Disetujui" class="seg px-4 py-1.5 rounded-full text-light-on-surface-muted font-label text-label-md">Disetujui</button>
+            <button data-status="Ditolak" class="seg px-4 py-1.5 rounded-full text-light-on-surface-muted font-label text-label-md">Ditolak</button>
+          </div>
+          <div id="daftar-izin" class="flex flex-col gap-gutter-sm"></div>
+        </section>
+        <section class="lg:col-span-7 bg-light-background border border-light-border rounded-lg p-gutter-lg card-shadow" id="panel-detail">
+          <p class="font-label text-label-md text-light-on-surface-muted">Pilih pengajuan di sebelah kiri untuk melihat detail.</p>
+        </section>
+      </main>
+    </div>
+    <nav aria-label="Navigasi guru" class="lg:hidden fixed bottom-0 left-0 w-full z-30 bg-light-background border-t border-light-border h-16 grid grid-cols-2">
+      <a href="./dashboard.html" class="flex flex-col items-center justify-center text-light-on-surface-muted"><span class="material-symbols-outlined">dashboard</span><span class="font-label text-label-md">Dashboard</span></a>
+      <a href="./verifikasi-izin.html" class="flex flex-col items-center justify-center text-primary"><span class="material-symbols-outlined">fact_check</span><span class="font-label text-label-md">Izin</span></a>
+    </nav>
+  </div>
+
+  <script>
+    const profil = wajibLogin(['guru', 'admin']);
+    let dataIzin = [], statusAktif = 'Menunggu';
+
+    async function muatDaftar() {
+      const res = await api('izin.list', { status: statusAktif });
+      if (!res.success) return;
+      dataIzin = res.data;
+      const box = document.getElementById('daftar-izin');
+      if (!dataIzin.length) { box.innerHTML = '<p class="font-label text-label-md text-light-on-surface-muted">Tidak ada pengajuan.</p>'; return; }
+      box.innerHTML = dataIzin.map(r => `
+        <article onclick="tampilkanDetail('${r.id}')" class="cursor-pointer bg-light-background border border-light-border hover:border-primary rounded-lg p-gutter-md card-shadow flex items-center justify-between">
+          <div class="flex flex-col"><span class="font-label text-label-lg">${r.nama}</span><span class="font-label text-label-md text-light-on-surface-muted">${r.tanggal} • ${r.jenis}</span></div>
+          <span class="material-symbols-outlined text-light-on-surface-muted">chevron_right</span>
+        </article>`).join('');
+    }
+
+    function tampilkanDetail(id) {
+      const r = dataIzin.find(x => x.id === id);
+      const panel = document.getElementById('panel-detail');
+      if (!r) return;
+      panel.innerHTML = `
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-3"><div class="w-12 h-12 rounded-full bg-primary-soft flex items-center justify-center text-primary font-headline">${r.nama.charAt(0)}</div>
+            <div><p class="font-headline text-headline-sm">${r.nama}</p><p class="font-label text-label-md text-light-on-surface-muted">NIS ${r.nis} • ${r.tanggal} • ${r.jenis}</p></div></div>
+          <div class="bg-light-surface rounded-lg p-gutter-md font-body text-body-md">${r.keterangan || '-'}</div>
+          ${statusAktif === 'Menunggu' ? `
+          <div class="flex gap-gutter-md">
+            <button onclick="verifikasi('${r.id}','Disetujui')" class="flex-1 h-11 rounded-md bg-accent text-on-primary font-label text-label-lg">Setujui</button>
+            <button onclick="verifikasi('${r.id}','Ditolak')" class="flex-1 h-11 rounded-md border border-danger text-danger font-label text-label-lg">Tolak</button>
+          </div>` : `<span class="px-2.5 py-0.5 rounded-full w-fit font-label text-label-md ${r.status==='Disetujui'?'bg-hadir-bg text-hadir-text':'bg-danger-soft text-on-danger-soft'}">${r.status}</span>`}
+        </div>`;
+    }
+
+    async function verifikasi(id, status) {
+      const res = await api('izin.verify', { id, status });
+      tampilkanToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) { muatDaftar(); document.getElementById('panel-detail').innerHTML = '<p class="font-label text-label-md text-light-on-surface-muted">Pengajuan diperbarui.</p>'; }
+    }
+
+    document.getElementById('segmented').addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg'); if (!btn) return;
+      document.querySelectorAll('.seg').forEach(s => s.className = 'seg px-4 py-1.5 rounded-full text-light-on-surface-muted font-label text-label-md');
+      btn.className = 'seg px-4 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md';
+      statusAktif = btn.dataset.status;
+      muatDaftar();
+    });
+    document.getElementById('btn-logout').addEventListener('click', async () => { await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html'; });
+
+    if (profil) { document.getElementById('nama-guru').textContent = profil.nama; muatDaftar(); }
+  </script>
+</body></html>

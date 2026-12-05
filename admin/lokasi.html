@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lokasi &amp; Radius — APPSENSI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../js/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link href="../css/style.css" rel="stylesheet">
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <style>.admin-nav-active{background-color:rgba(79,70,229,.15);border-left:3px solid #4F46E5;}</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <aside class="hidden lg:flex w-60 shrink-0 min-h-screen bg-navy text-on-navy flex-col justify-between py-gutter-lg">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-sm px-gutter-lg">
+          <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">verified_user</span></div>
+          <div class="flex flex-col"><span class="font-headline text-headline-sm text-on-navy">APPSENSI</span><span class="font-label text-label-md text-navy-muted">Admin &amp; TU</span></div>
+        </div>
+        <nav class="flex flex-col gap-1">
+          <a href="./dashboard.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-navy-muted hover:text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span></a>
+          <a href="./siswa.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-navy-muted hover:text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">group</span><span>Data Siswa</span></a>
+          <a href="./lokasi.html" class="admin-nav-active flex items-center gap-3 px-gutter-lg py-2.5 text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">location_on</span><span>Lokasi &amp; Radius</span></a>
+          <a href="./laporan.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-navy-muted hover:text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">assessment</span><span>Laporan</span></a>
+        </nav>
+      </div>
+      <div class="px-gutter-lg pt-gutter-md border-t border-dark-border flex flex-col gap-1">
+        <span id="nama-admin" class="font-label text-label-lg text-on-navy">—</span>
+        <button id="btn-logout" class="text-left font-label text-label-md text-navy-muted hover:text-on-navy">Keluar</button>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-light-background border-b border-light-border px-gutter-xl flex items-center"><h1 class="font-headline text-headline-md">Lokasi &amp; Radius Geofencing</h1></header>
+      <main class="flex-1 p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start max-w-6xl">
+        <section class="lg:col-span-7 bg-light-background border border-light-border rounded-lg overflow-hidden card-shadow relative min-h-[420px] map-grid flex items-center justify-center">
+          <div id="lingkaran-radius" class="w-64 h-64 rounded-full bg-primary/15 border-2 border-primary flex items-center justify-center relative">
+            <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center card-shadow"><span class="material-symbols-outlined text-[22px]">location_on</span></div>
+            <span id="label-radius-map" class="absolute -bottom-8 bg-light-background border border-light-border px-3 py-1 rounded-full font-label text-label-md card-shadow">— • Radius — m</span>
+          </div>
+        </section>
+
+        <section class="lg:col-span-5 flex flex-col gap-gutter-md">
+          <div id="daftar-lokasi" class="flex flex-col gap-gutter-md"></div>
+
+          <form id="form-lokasi" class="bg-light-background border border-light-border rounded-lg p-gutter-lg card-shadow flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-sm" id="judul-form-lokasi">Tambah Lokasi Baru</h2>
+            <input type="hidden" id="lokasi-id">
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-muted">Nama Lokasi</span><input id="l-nama" required class="h-10 px-3 rounded border border-light-border"></label>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-muted">Latitude</span><input id="l-lat" required class="h-10 px-3 rounded border border-light-border tabular-nums"></label>
+              <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-muted">Longitude</span><input id="l-lng" required class="h-10 px-3 rounded border border-light-border tabular-nums"></label>
+            </div>
+            <button type="button" id="btn-lokasi-saya" class="text-label-md font-label text-primary text-left">📍 Gunakan lokasi GPS saat ini</button>
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between"><span class="font-label text-label-lg">Radius Zona</span><span id="slider-val" class="px-2.5 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-md tabular-nums">150 m</span></div>
+              <input id="l-radius" type="range" min="50" max="300" step="10" value="150" class="w-full accent-primary cursor-pointer">
+            </div>
+            <div class="flex gap-gutter-sm pt-2">
+              <button type="submit" class="flex-1 h-10 rounded-md bg-primary text-on-primary font-label text-label-lg">Simpan Lokasi</button>
+              <button type="button" id="btn-reset-form" class="flex-1 h-10 rounded-md border border-light-border font-label text-label-lg">Lokasi Baru</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const profil = wajibLogin(['admin']);
+    let semuaLokasi = [];
+
+    document.getElementById('l-radius').addEventListener('input', function () {
+      document.getElementById('slider-val').textContent = this.value + ' m';
+    });
+
+    async function muat() {
+      const res = await api('lokasi.list', {});
+      if (!res.success) return;
+      semuaLokasi = res.data;
+      document.getElementById('daftar-lokasi').innerHTML = semuaLokasi.map(l => `
+        <article class="bg-light-background border ${l.row===lokasiTerpilih?'border-2 border-primary':'border-light-border'} rounded-lg p-gutter-md card-shadow flex items-center justify-between">
+          <div class="flex flex-col gap-1 cursor-pointer" onclick="pilihLokasi(${l.row})"><span class="font-headline text-headline-sm">${l.nama}</span><span class="inline-flex w-fit items-center px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md tabular-nums">${l.radius} m</span></div>
+          <div class="flex items-center gap-2">
+            <button onclick="editLokasi(${l.row})" class="text-primary"><span class="material-symbols-outlined text-[20px]">edit</span></button>
+            <button onclick="hapusLokasi('${l.id}')" class="text-danger"><span class="material-symbols-outlined text-[20px]">delete</span></button>
+          </div>
+        </article>`).join('') || '<p class="font-label text-label-md text-light-on-surface-muted">Belum ada lokasi.</p>';
+      if (semuaLokasi.length) perbaruiPeta(semuaLokasi[0]);
+    }
+    let lokasiTerpilih = null;
+    window.pilihLokasi = function (row) { lokasiTerpilih = row; perbaruiPeta(semuaLokasi.find(l => l.row === row)); muat(); };
+    function perbaruiPeta(l) { document.getElementById('label-radius-map').textContent = l.nama + ' • Radius ' + l.radius + ' m'; }
+
+    window.editLokasi = function (row) {
+      const l = semuaLokasi.find(x => x.row === row);
+      document.getElementById('judul-form-lokasi').textContent = 'Edit Lokasi';
+      document.getElementById('lokasi-id').value = l.id;
+      document.getElementById('l-nama').value = l.nama;
+      document.getElementById('l-lat').value = l.lat;
+      document.getElementById('l-lng').value = l.lng;
+      document.getElementById('l-radius').value = l.radius;
+      document.getElementById('slider-val').textContent = l.radius + ' m';
+    };
+    document.getElementById('btn-reset-form').addEventListener('click', () => {
+      document.getElementById('form-lokasi').reset();
+      document.getElementById('lokasi-id').value = '';
+      document.getElementById('judul-form-lokasi').textContent = 'Tambah Lokasi Baru';
+      document.getElementById('slider-val').textContent = '150 m';
+    });
+    document.getElementById('btn-lokasi-saya').addEventListener('click', async () => {
+      try { const p = await ambilLokasiGPS(); document.getElementById('l-lat').value = p.lat.toFixed(6); document.getElementById('l-lng').value = p.lng.toFixed(6); }
+      catch (e) { tampilkanToast(e.message, 'error'); }
+    });
+    window.hapusLokasi = async function (id) {
+      if (!confirm('Hapus lokasi ini?')) return;
+      const res = await api('lokasi.delete', { id });
+      tampilkanToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) muat();
+    };
+    document.getElementById('form-lokasi').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await api('lokasi.save', {
+        id: document.getElementById('lokasi-id').value,
+        nama: document.getElementById('l-nama').value.trim(),
+        lat: document.getElementById('l-lat').value,
+        lng: document.getElementById('l-lng').value,
+        radius: document.getElementById('l-radius').value,
+        aktif: true
+      });
+      tampilkanToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) { document.getElementById('btn-reset-form').click(); muat(); }
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', async () => { await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html'; });
+    if (profil) { document.getElementById('nama-admin').textContent = profil.nama; muat(); }
+  </script>
+</body></html>

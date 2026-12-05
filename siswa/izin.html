@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ajukan Izin/Sakit — APPSENSI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../js/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link href="../css/style.css" rel="stylesheet">
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col max-w-md mx-auto bg-light-surface">
+    <header class="sticky top-0 z-20 bg-light-background border-b border-light-border px-gutter-lg h-16 flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded-sm bg-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-on-primary text-[18px]">verified_user</span>
+        </div>
+        <span class="font-headline text-headline-sm text-light-on-surface">APPSENSI</span>
+      </div>
+      <span id="label-kelas" class="font-label text-label-md text-light-on-surface-muted">—</span>
+    </header>
+
+    <main class="flex-1 px-gutter-lg py-gutter-xl pb-40 flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-0.5">
+        <h1 class="font-headline text-headline-md text-light-on-surface">Ajukan Izin / Sakit</h1>
+        <p class="font-body text-body-md text-light-on-surface-muted">Pengajuan akan diverifikasi oleh Wali Kelas Anda.</p>
+      </div>
+
+      <form id="form-izin" class="bg-light-background border border-light-border rounded-lg p-gutter-lg card-shadow flex flex-col gap-gutter-md">
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-lg text-light-on-surface">Tanggal</span>
+          <input id="izin-tanggal" type="date" required class="h-10 px-3 rounded border border-light-border bg-light-background text-body-md text-light-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 tabular-nums">
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-lg text-light-on-surface">Jenis Pengajuan</span>
+          <div class="relative">
+            <select id="izin-jenis" class="w-full h-10 px-3 pr-10 rounded border border-light-border bg-light-background text-body-md text-light-on-surface appearance-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+              <option value="sakit">Sakit</option>
+              <option value="izin">Izin (Keperluan Khusus)</option>
+            </select>
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-muted absolute right-3 top-2.5 pointer-events-none">expand_more</span>
+          </div>
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-lg text-light-on-surface">Alasan / Keterangan</span>
+          <textarea id="izin-keterangan" rows="4" required placeholder="Jelaskan alasan ketidakhadiran secara singkat..." class="min-h-[120px] p-3 rounded border border-light-border bg-light-background text-body-md text-light-on-surface placeholder:text-light-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20"></textarea>
+        </label>
+        <div class="flex flex-col gap-1.5">
+          <span class="font-label text-label-lg text-light-on-surface">Lampiran Bukti (Surat Dokter / Orang Tua)</span>
+          <label class="border-2 border-dashed border-light-border-strong hover:border-primary rounded-lg p-gutter-lg flex flex-col items-center justify-center text-center gap-1.5 cursor-pointer transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[28px] text-primary">cloud_upload</span>
+            <span id="label-file" class="font-label text-label-lg text-light-on-surface">Unggah foto atau PDF</span>
+            <span class="font-label text-label-md text-light-on-surface-muted">Maksimal 2 MB (JPG, PNG)</span>
+            <input id="izin-lampiran" type="file" accept="image/*" class="sr-only">
+          </label>
+        </div>
+      </form>
+
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-sm text-light-on-surface">Riwayat Pengajuan Saya</h2>
+        <div id="daftar-izin-saya" class="flex flex-col gap-gutter-sm"></div>
+      </section>
+    </main>
+
+    <div class="fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-md z-20 bg-light-background border-t border-light-border px-gutter-lg py-3 flex items-center gap-gutter-md">
+      <button type="button" onclick="location.href='./beranda.html'" class="flex-1 h-11 rounded-md bg-light-background text-light-on-surface border border-light-border font-label text-label-lg hover:bg-light-surface">Batal</button>
+      <button type="button" id="btn-kirim-izin" class="flex-1 h-11 rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-95">Kirim Pengajuan</button>
+    </div>
+
+    <nav aria-label="Navigasi siswa" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-light-background border-t border-light-border h-16 px-gutter-md grid grid-cols-4 items-center">
+      <a href="./beranda.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]">home</span><span class="font-label text-label-md">Beranda</span>
+      </a>
+      <a href="./riwayat.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]">history</span><span class="font-label text-label-md">Riwayat</span>
+      </a>
+      <a href="./izin.html" class="flex flex-col items-center justify-center gap-0.5 text-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings:'FILL' 1,'wght' 400;">event_note</span><span class="font-label text-label-md">Izin</span>
+      </a>
+      <a href="#" id="btn-logout" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]">logout</span><span class="font-label text-label-md">Keluar</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    const profil = wajibLogin(['siswa']);
+    let lampiranBase64 = '';
+
+    document.getElementById('izin-lampiran').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) { tampilkanToast('Ukuran file maksimal 2 MB.', 'error'); e.target.value = ''; return; }
+      document.getElementById('label-file').textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = () => lampiranBase64 = reader.result;
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btn-kirim-izin').addEventListener('click', async () => {
+      const tanggal = document.getElementById('izin-tanggal').value;
+      const keterangan = document.getElementById('izin-keterangan').value.trim();
+      if (!tanggal || !keterangan) { tampilkanToast('Tanggal dan keterangan wajib diisi.', 'error'); return; }
+      const btn = document.getElementById('btn-kirim-izin');
+      btn.disabled = true; btn.textContent = 'Mengirim…';
+      const res = await api('izin.submit', {
+        tanggal, jenis: document.getElementById('izin-jenis').value, keterangan, lampiranBase64
+      });
+      btn.disabled = false; btn.textContent = 'Kirim Pengajuan';
+      tampilkanToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) { document.getElementById('form-izin').reset(); muatRiwayatSaya(); }
+    });
+
+    async function muatRiwayatSaya() {
+      const res = await api('izin.list', {});
+      const box = document.getElementById('daftar-izin-saya');
+      if (!res.success) return;
+      const milikSaya = res.data.filter(r => r.nis === profil.username);
+      if (!milikSaya.length) { box.innerHTML = '<p class="font-label text-label-md text-light-on-surface-muted">Belum ada pengajuan.</p>'; return; }
+      const WARNA = { Menunggu: 'bg-pending-bg text-pending-text', Disetujui: 'bg-hadir-bg text-hadir-text', Ditolak: 'bg-danger-soft text-on-danger-soft' };
+      box.innerHTML = milikSaya.map(r => `
+        <article class="bg-light-background border border-light-border rounded-lg p-gutter-md flex items-center justify-between gap-2">
+          <div class="flex flex-col"><span class="font-label text-label-lg">${r.tanggal} — ${r.jenis}</span><span class="font-label text-label-md text-light-on-surface-muted">${r.keterangan}</span></div>
+          <span class="px-2.5 py-0.5 rounded-full font-label text-label-md ${WARNA[r.status]||''}">${r.status}</span>
+        </article>`).join('');
+    }
+
+    document.getElementById('btn-logout').addEventListener('click', async (e) => {
+      e.preventDefault(); await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html';
+    });
+
+    if (profil) { document.getElementById('label-kelas').textContent = profil.kelas || ''; muatRiwayatSaya(); }
+  </script>
+</body></html>

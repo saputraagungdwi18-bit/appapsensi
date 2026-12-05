@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Login — APPSENSI</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#4F46E5">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="./js/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link href="./css/style.css" rel="stylesheet">
+  <script src="./js/config.js"></script>
+  <script src="./js/api.js"></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <main class="min-h-screen flex flex-col items-center justify-center px-gutter-md py-gutter-xl">
+    <div class="w-full max-w-sm flex flex-col items-center gap-gutter-xl">
+      <header class="flex flex-col items-center text-center gap-gutter-sm">
+        <div class="w-14 h-14 rounded-lg bg-primary flex items-center justify-center card-shadow">
+          <span class="material-symbols-outlined text-on-primary text-[28px]">verified_user</span>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <h1 class="font-headline text-headline-lg text-light-on-surface tracking-tight">APPSENSI</h1>
+          <p class="font-label text-label-md text-light-on-surface-muted">Absensi GPS &amp; Verifikasi Wajah Sekolah</p>
+        </div>
+      </header>
+
+      <section class="w-full bg-light-background border border-light-border rounded-lg p-gutter-xl card-shadow flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-1">
+          <h2 class="font-headline text-headline-md text-light-on-surface">Masuk ke Akun</h2>
+          <p class="font-body text-body-md text-light-on-surface-muted">Gunakan Email/Username sekolah atau NIS terdaftar.</p>
+        </div>
+
+        <form id="login-form" class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-lg text-light-on-surface">Email, Username, atau NIS</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined text-[20px] text-light-on-surface-muted absolute left-3.5 pointer-events-none">person</span>
+              <input id="input-username" type="text" required placeholder="contoh: 20260418 atau admin" class="w-full h-12 pl-11 pr-3 rounded border border-light-border bg-light-background text-body-lg text-light-on-surface placeholder:text-light-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none tabular-nums">
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-lg text-light-on-surface">Kata Sandi</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined text-[20px] text-light-on-surface-muted absolute left-3.5 pointer-events-none">lock</span>
+              <input id="input-password" type="password" required placeholder="Masukkan kata sandi" class="w-full h-12 pl-11 pr-11 rounded border border-light-border bg-light-background text-body-lg text-light-on-surface placeholder:text-light-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+              <button type="button" aria-label="Toggle password visibility" onclick="var p=document.getElementById('input-password'); p.type = p.type === 'password' ? 'text' : 'password';" class="absolute right-3 text-light-on-surface-muted hover:text-light-on-surface rounded-sm p-1">
+                <span class="material-symbols-outlined text-[20px]">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <p id="login-error" class="hidden text-label-md font-label text-on-danger-soft bg-danger-soft rounded px-3 py-2"></p>
+
+          <button id="btn-login" type="submit" class="w-full h-12 rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-95 transition-opacity duration-state-change flex items-center justify-center gap-gutter-sm">
+            <span>Masuk Sekarang</span>
+          </button>
+        </form>
+      </section>
+
+      <p class="font-label text-label-md text-light-on-surface-muted text-center">
+        Siswa: username default = NIS, password awal = NIS (wajib diganti).
+      </p>
+    </div>
+  </main>
+
+  <script>
+    // Jika sudah ada sesi aktif, langsung arahkan ke dashboard sesuai peran
+    (function () {
+      const s = Sesi.ambil();
+      if (s && s.token) arahkanSesuaiRole(s.profil.role);
+    })();
+
+    function arahkanSesuaiRole(role) {
+      if (role === 'siswa') location.href = './siswa/beranda.html';
+      else if (role === 'guru') location.href = './guru/dashboard.html';
+      else location.href = './admin/dashboard.html';
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-login');
+      const errEl = document.getElementById('login-error');
+      errEl.classList.add('hidden');
+      btn.disabled = true; btn.textContent = 'Memeriksa akun…';
+
+      const res = await api('auth.login', {
+        username: document.getElementById('input-username').value.trim(),
+        password: document.getElementById('input-password').value
+      });
+
+      btn.disabled = false; btn.textContent = 'Masuk Sekarang';
+      if (!res.success) {
+        errEl.textContent = res.message;
+        errEl.classList.remove('hidden');
+        return;
+      }
+      Sesi.simpan(res.data.token, res.data.profil);
+      tampilkanToast(res.message, 'success');
+      setTimeout(() => arahkanSesuaiRole(res.data.profil.role), 400);
+    });
+  </script>
+</body></html>

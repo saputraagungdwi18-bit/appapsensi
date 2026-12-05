@@ -1,0 +1,38 @@
+/* css/style.css — kelas tambahan di luar utilitas Tailwind, dipakai semua halaman APPSENSI */
+
+.material-symbols-outlined {
+  display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+  box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr;
+  vertical-align: middle; font-variation-settings: 'wght' 300;
+}
+.card-shadow { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
+
+@keyframes soft-ring {
+  0% { transform: scale(1); opacity: 0.45; }
+  70% { transform: scale(1.14); opacity: 0; }
+  100% { transform: scale(1.14); opacity: 0; }
+}
+.pulse-ring { animation: soft-ring 2.2s cubic-bezier(0.2, 0, 0, 1) infinite; }
+
+.oval-guide { border: 2px dashed rgba(255, 255, 255, 0.9); border-radius: 9999px; }
+
+.map-grid {
+  background-image: linear-gradient(to right, #E2E8F0 1px, transparent 1px),
+                     linear-gradient(to bottom, #E2E8F0 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.admin-nav-active { background-color: rgba(79, 70, 229, 0.15); border-left: 3px solid #4F46E5; }
+
+/* Skeleton loading (checklist wajib skill gas-webapp / design system) */
+@keyframes skeleton-shimmer { 0% { background-position: -200px 0; } 100% { background-position: 200px 0; } }
+.skeleton {
+  background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 37%, #F1F5F9 63%);
+  background-size: 400px 100%; animation: skeleton-shimmer 1.4s ease infinite;
+  border-radius: 8px;
+}
+
+/* Cetak laporan (tombol "Export PDF" memakai dialog cetak browser) */
+@media print {
+  nav, aside, header button, .no-print { display: none !important; }
+  body { background: #fff !important; }
+}
