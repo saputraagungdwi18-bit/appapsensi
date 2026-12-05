@@ -13,7 +13,7 @@
   <style>.admin-nav-active{background-color:rgba(79,70,229,.15);border-left:3px solid #4F46E5;}</style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="min-h-screen flex flex-col lg:flex-row">
+  <div class="min-h-screen flex flex-col lg:flex-row pb-20 lg:pb-0">
     <aside class="hidden lg:flex w-60 shrink-0 min-h-screen bg-navy text-on-navy flex-col justify-between py-gutter-lg">
       <div class="flex flex-col gap-gutter-xl">
         <div class="flex items-center gap-gutter-sm px-gutter-lg">
@@ -23,6 +23,7 @@
         <nav class="flex flex-col gap-1">
           <a href="./dashboard.html" class="admin-nav-active flex items-center gap-3 px-gutter-lg py-2.5 text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span></a>
           <a href="./siswa.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-navy-muted hover:text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">group</span><span>Data Siswa</span></a>
+          <a href="./guru.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-navy-muted hover:text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">school</span><span>Data Guru</span></a>
           <a href="./lokasi.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-navy-muted hover:text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">location_on</span><span>Lokasi &amp; Radius</span></a>
           <a href="./laporan.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-navy-muted hover:text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">assessment</span><span>Laporan</span></a>
         </nav>
@@ -72,13 +73,18 @@
     (async function muat() {
       if (!profil) return;
       document.getElementById('nama-admin').textContent = profil.nama;
-      const dari = new Date(); dari.setDate(dari.getDate() - 14);
-      const res = await api('laporan.summary', { dari: dari.toISOString().slice(0, 10) });
-      if (!res.success) { tampilkanToast(res.message, 'error'); return; }
-      document.getElementById('stat-hadir').textContent = res.data.ringkasan.hadir;
-      document.getElementById('stat-izin').textContent = res.data.ringkasan.izin;
-      document.getElementById('stat-sakit').textContent = res.data.ringkasan.sakit;
-      document.getElementById('stat-alpa').textContent = res.data.ringkasan.alpa;
+      const hariIni = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' }); // yyyy-mm-dd
+      const dari14 = new Date(); dari14.setDate(dari14.getDate() - 14);
+      const [statRes, trenRes] = await Promise.all([
+        api('laporan.summary', { dari: hariIni, sampai: hariIni }),
+        api('laporan.summary', { dari: dari14.toISOString().slice(0, 10), sampai: hariIni })
+      ]);
+      if (!statRes.success) { tampilkanToast(statRes.message, 'error'); return; }
+      document.getElementById('stat-hadir').textContent = statRes.data.ringkasan.hadir;
+      document.getElementById('stat-izin').textContent = statRes.data.ringkasan.izin;
+      document.getElementById('stat-sakit').textContent = statRes.data.ringkasan.sakit;
+      document.getElementById('stat-alpa').textContent = statRes.data.ringkasan.alpa;
+      const res = trenRes;
 
       new Chart(document.getElementById('chart-tren'), {
         type: 'bar',
@@ -90,4 +96,28 @@
       });
     })();
   </script>
+
+  <!-- Navigasi bawah untuk HP (sidebar hanya tampil di layar lebar) -->
+  <nav aria-label="Navigasi admin" class="lg:hidden fixed bottom-0 left-0 w-full z-30 bg-light-background border-t border-light-border h-16 grid grid-cols-6">
+    <a href="./dashboard.html" data-nav="dashboard" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted"><span class="material-symbols-outlined text-[22px]">dashboard</span><span class="font-label text-[10px]">Beranda</span></a>
+    <a href="./siswa.html" data-nav="siswa" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted"><span class="material-symbols-outlined text-[22px]">group</span><span class="font-label text-[10px]">Siswa</span></a>
+    <a href="./guru.html" data-nav="guru" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted"><span class="material-symbols-outlined text-[22px]">school</span><span class="font-label text-label-md">Guru</span></a>
+    <a href="./lokasi.html" data-nav="lokasi" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted"><span class="material-symbols-outlined text-[22px]">location_on</span><span class="font-label text-[10px]">Lokasi</span></a>
+    <a href="./laporan.html" data-nav="laporan" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted"><span class="material-symbols-outlined text-[22px]">assessment</span><span class="font-label text-[10px]">Laporan</span></a>
+    <button id="btn-logout-mobile" type="button" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted"><span class="material-symbols-outlined text-[22px]">logout</span><span class="font-label text-[10px]">Keluar</span></button>
+  </nav>
+  <script>
+    // Tandai menu aktif di navigasi bawah sesuai nama file halaman
+    (function () {
+      const halaman = location.pathname.split('/').pop().replace('.html', '');
+      document.querySelectorAll('[data-nav]').forEach(a => {
+        if (a.dataset.nav === halaman) a.classList.add('text-primary');
+      });
+      const keluar = document.getElementById('btn-logout-mobile');
+      if (keluar) keluar.addEventListener('click', async () => {
+        await api('auth.logout', {}); Sesi.hapus(); location.href = '../index.html';
+      });
+    })();
+  </script>
+
 </body></html>

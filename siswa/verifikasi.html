@@ -138,6 +138,7 @@
 
     // Langkah 1: GPS
     async function mulaiGPS() {
+      sedangKirim = false;
       tampilkanState('gps');
       setLangkah(1, 3);
       try {
@@ -213,12 +214,13 @@
         setInstruksi('Wajah cocok. Silakan berkedip satu kali.');
         aktifkanTombol(false);
       } else {
-        setInstruksi('Wajah dan kedipan terverifikasi. Tekan "Verifikasi Sekarang".');
-        aktifkanTombol(true);
+        setInstruksi('Wajah dan kedipan terverifikasi. Mengirim absensi…');
+        aktifkanTombol(false);
+        if (!sedangKirim) verifikasiSekarang(); // otomatis, tanpa klik tombol
       }
     }
 
-    let loopAktif = false, frameGagal = 0;
+    let loopAktif = false, frameGagal = 0, sedangKirim = false;
     // Deteksi berjalan terus begitu selesai satu putaran, sehingga kedipan singkat tidak terlewat
     async function jalankanLoopDeteksi() {
       loopAktif = true;
@@ -240,7 +242,9 @@
 
     // Langkah 3: kirim bukti ke backend
     async function verifikasiSekarang() {
+      if (sedangKirim) return;
       if (!pelacakKedip || !pelacakKedip.sudahBerkedip() || bufferJarak.length < JUMLAH_SAMPEL) return;
+      sedangKirim = true;
       const video = document.getElementById('video');
       const foto = ambilFrameKamera(video);
       const rataJarak = bufferJarak.reduce((a, b) => a + b, 0) / bufferJarak.length;
@@ -262,6 +266,7 @@
       tampilkanState('success');
       document.getElementById('btn-lanjut').classList.add('hidden');
       document.getElementById('btn-batal').textContent = 'Kembali ke Beranda';
+      setTimeout(() => { location.href = './beranda.html'; }, 2500); // kembali ke beranda yang menampilkan jam
     }
 
     function tampilkanErr(pesan) {
