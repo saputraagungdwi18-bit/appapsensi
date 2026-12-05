@@ -223,7 +223,11 @@
     async function jalankanLoopDeteksi() {
       loopAktif = true;
       while (loopAktif) {
-        try { await langkahDeteksi(); } catch (e) { /* lanjutkan putaran berikutnya */ }
+        try { await langkahDeteksi(); }
+        catch (e) {
+          document.getElementById('debug-ear').textContent = 'EAR: error — ' + e.message;
+          console.error('Deteksi gagal:', e);
+        }
         await new Promise(r => setTimeout(r, 80));
       }
     }

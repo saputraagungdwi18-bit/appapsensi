@@ -1,4 +1,4 @@
-const CACHE_NAME = 'appsensi-v2';
+const CACHE_NAME = 'appsensi-v3';
 const STATIC_ASSETS = [
   './', './index.html',
   './css/style.css', './js/config.js', './js/api.js', './js/tw-config.js', './js/face.js',
@@ -23,11 +23,21 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // Permintaan ke backend GAS TIDAK boleh diambil dari cache — selalu network (data live)
+  // Backend GAS: selalu network, tidak pernah dari cache
   if (url.origin.includes('script.google.com')) {
     event.respondWith(fetch(event.request));
     return;
   }
-  // File statis: cache dulu, fallback network
-  event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)));
+  // File sendiri: NETWORK-FIRST — ambil versi terbaru dari server, cache hanya cadangan offline
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      fetch(event.request).then((res) => {
+        const salinan = res.clone();
+        caches.open(CACHE_NAME).then((c) => c.put(event.request, salinan));
+        return res;
+      }).catch(() => caches.match(event.request))
+    );
+    return;
+  }
+  // CDN & lainnya: biarkan browser yang menangani
 });
