@@ -16,7 +16,7 @@
   <style>.admin-nav-active{background-color:rgba(79,70,229,.15);border-left:3px solid #4F46E5;}</style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="min-h-screen flex flex-col lg:flex-row pb-20 lg:pb-0">
+  <div class="min-h-screen flex flex-col lg:flex-row ">
     <aside class="hidden lg:flex w-60 shrink-0 min-h-screen bg-navy text-on-navy flex-col justify-between py-gutter-lg no-print">
       <div class="flex flex-col gap-gutter-xl">
         <div class="flex items-center gap-gutter-sm px-gutter-lg">
@@ -122,15 +122,7 @@
   </script>
 
   <!-- Navigasi bawah untuk HP (sidebar hanya tampil di layar lebar) -->
-  <nav aria-label="Navigasi admin" class="lg:hidden fixed bottom-0 left-0 w-full z-30 bg-light-background border-t border-light-border h-16 grid grid-cols-6">
-    <a href="./dashboard.html" data-nav="dashboard" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted"><span class="material-symbols-outlined text-[22px]">dashboard</span><span class="font-label text-[10px]">Beranda</span></a>
-    <a href="./siswa.html" data-nav="siswa" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted"><span class="material-symbols-outlined text-[22px]">group</span><span class="font-label text-[10px]">Siswa</span></a>
-    <a href="./guru.html" data-nav="guru" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted"><span class="material-symbols-outlined text-[22px]">school</span><span class="font-label text-label-md">Guru</span></a>
-    <a href="./lokasi.html" data-nav="lokasi" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted"><span class="material-symbols-outlined text-[22px]">location_on</span><span class="font-label text-[10px]">Lokasi</span></a>
-    <a href="./laporan.html" data-nav="laporan" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted"><span class="material-symbols-outlined text-[22px]">assessment</span><span class="font-label text-[10px]">Laporan</span></a>
-    <button id="btn-logout-mobile" type="button" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted"><span class="material-symbols-outlined text-[22px]">logout</span><span class="font-label text-[10px]">Keluar</span></button>
-  </nav>
-  <script>
+<script>
     // Tandai menu aktif di navigasi bawah sesuai nama file halaman
     (function () {
       const halaman = location.pathname.split('/').pop().replace('.html', '');
