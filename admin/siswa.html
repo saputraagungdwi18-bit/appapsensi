@@ -87,11 +87,18 @@
       <label class="flex flex-col gap-1"><span class="font-label text-label-lg">Nama Lengkap <span class="text-danger">*</span></span><input id="f-nama" required class="h-10 px-3 rounded-md border border-light-border bg-light-surface"></label>
       <div class="grid grid-cols-2 gap-gutter-md">
         <label class="flex flex-col gap-1"><span class="font-label text-label-lg">NIS <span class="text-danger">*</span></span><input id="f-nis" required class="h-10 px-3 rounded-md border border-light-border bg-light-surface tabular-nums"></label>
-        <label class="flex flex-col gap-1"><span class="font-label text-label-lg">Angkatan</span><input id="f-angkatan" disabled class="h-10 px-3 rounded-md border border-light-border bg-light-surface-muted text-light-on-surface-muted"></label>
+        <label class="flex flex-col gap-1"><span class="font-label text-label-lg">Angkatan</span><input id="f-angkatan" type="number" min="2000" max="2100" class="h-10 px-3 rounded-md border border-light-border bg-light-surface tabular-nums"></label>
       </div>
       <label class="flex flex-col gap-1"><span class="flex justify-between font-label text-label-lg">Email <span class="font-label text-label-md text-light-on-surface-muted font-normal">Opsional</span></span><input id="f-email" type="email" class="h-10 px-3 rounded-md border border-light-border bg-light-surface"></label>
       <label class="flex flex-col gap-1"><span class="font-label text-label-lg">Kelas / Jurusan <span class="text-danger">*</span></span><input id="f-kelas" required placeholder="contoh: XI IPA 2" class="h-10 px-3 rounded-md border border-light-border bg-light-surface"></label>
-      <label class="flex flex-col gap-1"><span class="font-label text-label-lg">Periode</span><input id="f-periode" disabled class="h-10 px-3 rounded-md border border-light-border bg-light-surface-muted text-light-on-surface-muted"></label>
+      <label class="flex flex-col gap-1"><span class="font-label text-label-lg">Periode</span><input id="f-periode" placeholder="contoh: Ganjil 2026/2027" class="h-10 px-3 rounded-md border border-light-border bg-light-surface"></label>
+      <div class="flex flex-col gap-2 border border-light-border rounded-lg p-gutter-md">
+        <span class="font-label text-label-lg">Foto Wajah Presensi <span class="text-danger">*</span></span>
+        <span class="font-label text-label-md text-light-on-surface-muted">Foto wajah depan, satu orang, cahaya cukup. Dipakai untuk verifikasi absensi siswa.</span>
+        <input id="f-foto" type="file" accept="image/jpeg,image/png" class="text-label-md">
+        <img id="pratinjau" class="hidden w-24 h-24 rounded-full object-cover border border-light-border" alt="Pratinjau wajah">
+        <p id="status-wajah" class="font-label text-label-md text-light-on-surface-muted">Belum ada foto.</p>
+      </div>
       <div id="info-sandi" class="flex gap-2 font-label text-label-md text-light-on-surface-muted"><span class="material-symbols-outlined text-[16px]">info</span><span>Kata sandi sementara dibuat otomatis dan ditampilkan sekali setelah disimpan.</span></div>
       <div class="flex justify-end gap-gutter-sm pt-gutter-sm">
         <button type="button" data-tutup-form class="h-10 px-gutter-lg rounded-md border border-light-border font-label text-label-lg">Batal</button>
@@ -168,16 +175,43 @@
     });
 
     // ---- Form tambah / edit ----------------------------------------
+    let descriptorBaru = null;
+    function setStatusWajah(teks) { document.getElementById('status-wajah').textContent = teks; }
+    document.getElementById('f-foto').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      descriptorBaru = null;
+      if (!file) { setStatusWajah('Belum ada foto baru.'); return; }
+      const url = URL.createObjectURL(file);
+      const pratinjau = document.getElementById('pratinjau');
+      pratinjau.src = url; pratinjau.classList.remove('hidden');
+      setStatusWajah('Memproses foto…');
+      try {
+        await muatModelWajah('../models');
+        const img = new Image(); img.src = url;
+        await img.decode();
+        const d = await deteksiWajah(img);
+        if (!d) { setStatusWajah('Wajah tidak terdeteksi. Coba foto lain yang lebih jelas.'); return; }
+        descriptorBaru = d.descriptor;
+        setStatusWajah('Wajah terdeteksi dan siap disimpan.');
+      } catch (err) {
+        setStatusWajah('Gagal memproses foto: ' + err.message);
+      }
+    });
+
     function bukaForm(s) {
       nisEdit = s ? String(s.nis) : null;
+      descriptorBaru = null;
+      document.getElementById('pratinjau').classList.add('hidden');
+      document.getElementById('f-foto').value = '';
+      setStatusWajah(s ? (s.punyaWajah ? 'Wajah sudah terdaftar. Unggah foto baru hanya jika ingin menggantinya.' : 'Wajah belum terdaftar. Unggah foto agar siswa bisa absen.') : 'Belum ada foto.');
+      document.getElementById('f-angkatan').value = s && s.angkatan ? s.angkatan : new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date());
+      document.getElementById('f-periode').value = s && s.periode ? s.periode : periodeSaatIni();
       document.getElementById('judul-form').textContent = s ? 'Edit Peserta' : 'Tambah Peserta';
       document.getElementById('f-nama').value = s ? s.nama : '';
       document.getElementById('f-nis').value = s ? String(s.nis) : '';
       document.getElementById('f-nis').disabled = !!s;
       document.getElementById('f-email').value = s ? (s.email || '') : '';
       document.getElementById('f-kelas').value = s ? s.kelas : '';
-      document.getElementById('f-angkatan').value = new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date());
-      document.getElementById('f-periode').value = periodeSaatIni();
       document.getElementById('info-sandi').classList.toggle('hidden', !!s);
       const m = document.getElementById('modal-form');
       m.classList.remove('hidden'); m.classList.add('flex');
@@ -187,17 +221,26 @@
       m.classList.add('hidden'); m.classList.remove('flex');
       document.getElementById('form').reset();
       document.getElementById('f-nis').disabled = false;
+      descriptorBaru = null;
     }
     document.getElementById('btn-tambah').addEventListener('click', () => bukaForm(null));
     document.querySelectorAll('[data-tutup-form]').forEach(b => b.addEventListener('click', tutupForm));
 
     document.getElementById('form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const sudahPunyaWajah = nisEdit && (semua.find(x => String(x.nis) === nisEdit) || {}).punyaWajah;
+      if (!descriptorBaru && !sudahPunyaWajah) {
+        tampilkanToast('Unggah foto wajah terlebih dahulu agar siswa bisa absen.', 'error');
+        return;
+      }
       const res = await api('siswa.save', {
         nis: nisEdit || document.getElementById('f-nis').value.trim(),
         nama: document.getElementById('f-nama').value.trim(),
         kelas: document.getElementById('f-kelas').value.trim(),
         email: document.getElementById('f-email').value.trim(),
+        angkatan: document.getElementById('f-angkatan').value,
+        periode: document.getElementById('f-periode').value.trim(),
+        faceDescriptor: descriptorBaru,
         aktif: true
       });
       if (!res.success) { tampilkanToast(res.message, 'error'); return; }
