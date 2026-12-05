@@ -179,7 +179,7 @@
     async function langkahDeteksi() {
       const video = document.getElementById('video');
       if (video.readyState < 2) return;
-      const d = await deteksiWajah(salinFrameKeCanvas(video, 480));
+      const d = await deteksiWajah(salinFrameKeCanvas(video, 320));
       if (!d) {
         // Toleransi beberapa frame gagal sebelum mengulang proses dari awal
         frameGagal++;

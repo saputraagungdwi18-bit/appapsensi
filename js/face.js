@@ -56,7 +56,7 @@ function muatModelWajah(pathModel) {
 // Salin frame video ke canvas tersembunyi. Pada banyak HP Android, membaca
 // <video> langsung oleh detektor sering menghasilkan frame kosong/tertinggal.
 function salinFrameKeCanvas(video, lebar) {
-  lebar = lebar || 480;
+  lebar = lebar || 320;
   if (!FACE._canvas) FACE._canvas = document.createElement('canvas');
   const c = FACE._canvas;
   const skala = Math.min(1, lebar / video.videoWidth);
@@ -95,22 +95,22 @@ function jarakWajah(a, b) {
 }
 
 // Pelacak kedipan ADAPTIF: ambang dihitung dari EAR mata terbuka milik orang
-// tersebut (median nilai terbaru), bukan angka tetap. Kedipan = EAR turun di
-// bawah 80% nilai terbuka lalu kembali di atas 92% nilai terbuka.
+// tersebut. Kedipan = EAR turun minimal 10% dari nilai terbuka, lalu kembali
+// di atas 95% nilai terbuka. Dibuat longgar karena sampel kamera HP tidak rapat.
 function buatPelacakKedip() {
-  const terbuka = [];           // riwayat EAR saat mata terbuka
+  const terbuka = [];
   let tertutup = false, kedip = false;
   const median = arr => { const t = [...arr].sort((a, b) => a - b); return t[Math.floor(t.length / 2)]; };
   return {
     update(ear) {
       if (terbuka.length < 3) { terbuka.push(ear); return false; }
       const base = median(terbuka);
-      if (ear < base * 0.80) {
+      if (ear < base * 0.90) {
         tertutup = true;
       } else {
-        if (tertutup && ear > base * 0.92) kedip = true;
+        if (tertutup && ear > base * 0.95) kedip = true;
         tertutup = false;
-        if (ear >= base * 0.92) { terbuka.push(ear); if (terbuka.length > 15) terbuka.shift(); }
+        if (ear >= base * 0.95) { terbuka.push(ear); if (terbuka.length > 15) terbuka.shift(); }
       }
       return kedip;
     },
