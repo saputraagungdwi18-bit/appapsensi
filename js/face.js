@@ -81,18 +81,27 @@ function jarakWajah(a, b) {
   return faceapi.euclideanDistance(a, b);
 }
 
-// Pelacak kedipan: mata tertutup beberapa frame lalu terbuka lagi = satu kedipan
+// Pelacak kedipan ADAPTIF: ambang dihitung dari EAR mata terbuka milik orang
+// tersebut (median nilai terbaru), bukan angka tetap. Kedipan = EAR turun di
+// bawah 80% nilai terbuka lalu kembali di atas 92% nilai terbuka.
 function buatPelacakKedip() {
-  let frameTertutup = 0, kedipTerdeteksi = false;
+  const terbuka = [];           // riwayat EAR saat mata terbuka
+  let tertutup = false, kedip = false;
+  const median = arr => { const t = [...arr].sort((a, b) => a - b); return t[Math.floor(t.length / 2)]; };
   return {
     update(ear) {
-      if (ear < FACE.EAR_TUTUP) frameTertutup++;
-      else {
-        if (frameTertutup >= FACE.MIN_FRAME_TUTUP && ear > FACE.EAR_BUKA) kedipTerdeteksi = true;
-        frameTertutup = 0;
+      if (terbuka.length < 3) { terbuka.push(ear); return false; }
+      const base = median(terbuka);
+      if (ear < base * 0.80) {
+        tertutup = true;
+      } else {
+        if (tertutup && ear > base * 0.92) kedip = true;
+        tertutup = false;
+        if (ear >= base * 0.92) { terbuka.push(ear); if (terbuka.length > 15) terbuka.shift(); }
       }
-      return kedipTerdeteksi;
+      return kedip;
     },
-    sudahBerkedip() { return kedipTerdeteksi; }
+    sudahBerkedip() { return kedip; },
+    info() { return terbuka.length >= 3 ? median(terbuka) : null; }
   };
 }

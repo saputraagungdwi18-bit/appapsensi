@@ -169,7 +169,7 @@
         pelacakKedip = buatPelacakKedip();
         pelacakAktif = false;
         setInstruksi('Posisikan wajah di dalam oval, lalu berkedip satu kali');
-        loopDeteksi = setInterval(langkahDeteksi, 250);
+        jalankanLoopDeteksi();
       } catch (e) {
         tampilkanErr('Verifikasi wajah gagal: ' + e.message);
       }
@@ -190,7 +190,8 @@
       bufferJarak.push(jarak);
       if (bufferJarak.length > JUMLAH_SAMPEL) bufferJarak.shift();
       const ear = rataEAR(d);
-      document.getElementById('debug-ear').textContent = 'EAR: ' + ear.toFixed(3);
+      const baseEAR = pelacakKedip.info();
+      document.getElementById('debug-ear').textContent = 'EAR: ' + ear.toFixed(3) + (baseEAR ? '  (mata terbuka: ' + baseEAR.toFixed(3) + ')' : '');
       const rata = bufferJarak.reduce((a, b) => a + b, 0) / bufferJarak.length;
 
       // Pelacak kedipan hanya jalan setelah wajah benar-benar cocok
@@ -211,9 +212,18 @@
       }
     }
 
+    let loopAktif = false;
+    // Deteksi berjalan terus begitu selesai satu putaran, sehingga kedipan singkat tidak terlewat
+    async function jalankanLoopDeteksi() {
+      loopAktif = true;
+      while (loopAktif) {
+        try { await langkahDeteksi(); } catch (e) { /* lanjutkan putaran berikutnya */ }
+        await new Promise(r => setTimeout(r, 30));
+      }
+    }
+
     function hentikanKamera() {
-      if (loopDeteksi) clearInterval(loopDeteksi);
-      loopDeteksi = null;
+      loopAktif = false;
       if (videoStream) videoStream.getTracks().forEach(t => t.stop());
       videoStream = null;
     }
