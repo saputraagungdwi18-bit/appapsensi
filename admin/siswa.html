@@ -38,7 +38,7 @@
     <div class="flex-1 flex flex-col min-w-0">
       <header class="h-16 bg-light-background border-b border-light-border px-gutter-xl flex items-center justify-between">
         <h1 class="font-headline text-headline-md">Manajemen Data Siswa</h1>
-        <button id="btn-tambah" class="h-10 px-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg">+ Tambah Siswa</button>
+        <div class="flex gap-gutter-sm"><button id="btn-refresh" class="h-10 px-gutter-md rounded-md border border-light-border font-label text-label-lg">Muat Ulang</button><button id="btn-tambah" class="h-10 px-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg">+ Tambah Siswa</button></div>
       </header>
       <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-md">
         <div class="flex items-center gap-gutter-sm">
@@ -90,8 +90,9 @@
     const profil = wajibLogin(['admin']);
     let semuaSiswa = [];
 
-    async function muat() {
-      const res = await api('siswa.list', {});
+    async function muat(segar) {
+      const res = await api('siswa.list', segar ? { segar: true } : {});
+      if (!res.success) { tampilkanToast(res.message, 'error'); return; }
       if (!res.success) return;
       semuaSiswa = res.data;
       render(semuaSiswa);
@@ -118,6 +119,7 @@
     function tutupModal() { document.getElementById('modal').classList.add('hidden'); document.getElementById('form-siswa').reset(); document.getElementById('siswa-nis-asli').value = ''; document.getElementById('f-nis').disabled = false; document.getElementById('f-descriptor').value = ''; document.getElementById('preview-foto').classList.add('hidden'); document.getElementById('status-wajah').textContent = 'Belum ada foto baru.'; }
 
     document.getElementById('btn-tambah').addEventListener('click', () => bukaModal('Tambah Siswa'));
+    document.getElementById('btn-refresh').addEventListener('click', () => muat(true));
     document.getElementById('btn-batal-modal').addEventListener('click', tutupModal);
 
     window.editSiswa = function (nis) {
