@@ -179,10 +179,11 @@
     async function langkahDeteksi() {
       const video = document.getElementById('video');
       if (video.readyState < 2) return;
-      const d = await deteksiWajah(video);
+      const d = await deteksiWajah(salinFrameKeCanvas(video, 480));
       if (!d) {
         // Toleransi beberapa frame gagal sebelum mengulang proses dari awal
         frameGagal++;
+        document.getElementById('debug-ear').textContent = 'EAR: — (wajah belum terdeteksi, video ' + video.videoWidth + 'x' + video.videoHeight + ')';
         if (frameGagal >= 6) {
           bufferJarak = [];
           setInstruksi('Wajah tidak terdeteksi. Pastikan wajah terlihat jelas dan cahaya cukup.');

@@ -53,10 +53,23 @@ function muatModelWajah(pathModel) {
   return FACE._siap;
 }
 
+// Salin frame video ke canvas tersembunyi. Pada banyak HP Android, membaca
+// <video> langsung oleh detektor sering menghasilkan frame kosong/tertinggal.
+function salinFrameKeCanvas(video, lebar) {
+  lebar = lebar || 480;
+  if (!FACE._canvas) FACE._canvas = document.createElement('canvas');
+  const c = FACE._canvas;
+  const skala = Math.min(1, lebar / video.videoWidth);
+  c.width = Math.round(video.videoWidth * skala);
+  c.height = Math.round(video.videoHeight * skala);
+  c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+  return c;
+}
+
 // Deteksi satu wajah pada elemen <img>/<video>/<canvas>, kembalikan deskriptor + landmark mata
 async function deteksiWajah(elemen) {
   const hasil = await faceapi
-    .detectSingleFace(elemen, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.3 }))
+    .detectSingleFace(elemen, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.3 }))
     .withFaceLandmarks()
     .withFaceDescriptor();
   if (!hasil) return null;
