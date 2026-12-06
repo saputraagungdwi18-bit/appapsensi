@@ -95,14 +95,18 @@ function kerangkaShell(grup, subjudul, aktif, opsi) {
     bar.className = 'h-14 bg-light-background border-b border-light-border px-gutter-lg lg:px-gutter-xl flex items-center justify-between gap-3';
     bar.innerHTML = `<div class="flex items-center gap-3 min-w-0"><div id="slot-menu"></div>
       <p class="font-label text-label-md text-light-on-surface-muted truncate">${esc(subjudul.split(' ')[0])} / <span class="text-light-on-surface font-medium">${esc(judul)}</span></p></div>
+      <div class="hidden md:block relative w-72 shrink-0"><input id="cari-global" class="w-full h-10 pl-10 pr-3 rounded-xl bg-slate-100 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6d5efc]/30" placeholder="Cari…"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-slate-400">search</span></div>
       <div id="profil-topbar"></div>`;
     aside.nextElementSibling.prepend(bar);
     tombolMenu = buatTombolMenu();
     bar.querySelector('#slot-menu').appendChild(tombolMenu);
     pasangProfil(bar.querySelector('#profil-topbar'));
+    pasangPencarian(bar.querySelector('#cari-global'));
   } else if (opsi.profilSlot) {
     pasangProfil(document.querySelector(opsi.profilSlot), { tampilNama: true });
   }
+  if (opsi.cariSlot) pasangPencarian(document.querySelector(opsi.cariSlot));
+  isiPencarianDariUrl_();
   if (tombolMenu) tombolMenu.addEventListener('click', () => bukaSidebar(true));
   if (opsi.topbar === false && !document.getElementById('btn-menu')) { /* halaman punya tombolnya sendiri */ }
 }
@@ -173,4 +177,87 @@ function dialogGantiSandiSendiri() {
     tampilkanToast(res.message, 'success');
   });
   tutupOnKlik_(box, () => {}, null);
+}
+
+// ---- Pencarian global: siswa & guru (nama, NIS, ID login) -----------------
+let _cacheCari = null, _waktuCari = 0;
+async function ambilDataCari_() {
+  if (_cacheCari && Date.now() - _waktuCari < 60000) return _cacheCari;
+  const [siswa, guru] = await Promise.all([api('siswa.list', {}), api('guru.list', {})]);
+  const hasil = [];
+  if (siswa.success) siswa.data.forEach(x => hasil.push({
+    tipe: 'Siswa', nama: x.nama, kode: String(x.nis), sub: 'NIS ' + x.nis + ' · ' + (x.kelas || '-'),
+    href: './siswa.html?cari=' + encodeURIComponent(x.nis)
+  }));
+  if (guru.success) guru.data.forEach(x => hasil.push({
+    tipe: 'Guru', nama: x.nama, kode: String(x.username), sub: 'ID ' + x.username + ' · ' + (x.kelas ? 'Kelas ' + x.kelas : '-'),
+    href: './guru.html?cari=' + encodeURIComponent(x.username)
+  }));
+  _cacheCari = hasil; _waktuCari = Date.now();
+  return hasil;
+}
+
+function pasangPencarian(input) {
+  if (!input || input.dataset.pencarian === '1') return;
+  input.dataset.pencarian = '1';
+  input.setAttribute('autocomplete', 'off');
+  input.setAttribute('placeholder', 'Cari siswa, guru, NIS…');
+  const pembungkus = input.parentElement;
+  pembungkus.classList.add('relative');
+  const kotak = document.createElement('div');
+  kotak.className = 'hidden absolute left-0 right-0 top-full mt-2 bg-white rounded-xl shadow-2xl border border-slate-100 overflow-hidden z-[60] max-h-80 overflow-y-auto';
+  pembungkus.appendChild(kotak);
+
+  let daftar = [], timer = null;
+  const tutup = () => kotak.classList.add('hidden');
+  const tampilkan = () => kotak.classList.remove('hidden');
+
+  function render(q) {
+    const kata = q.trim().toLowerCase();
+    if (!kata) { tutup(); return; }
+    daftar = _cacheCari
+      ? _cacheCari.filter(x => x.nama.toLowerCase().includes(kata) || x.kode.toLowerCase().includes(kata) || x.sub.toLowerCase().includes(kata)).slice(0, 8)
+      : [];
+    kotak.innerHTML = daftar.map(x => `
+      <a href="${x.href}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50">
+        <span class="w-9 h-9 rounded-full bg-gradient-to-br from-[#6d5efc] to-[#22c7e8] text-white text-xs font-semibold flex items-center justify-center shrink-0">${esc(inisial(x.nama))}</span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-sm font-medium text-slate-800 truncate">${esc(x.nama)}</span>
+          <span class="block text-xs text-slate-400 truncate">${esc(x.sub)}</span>
+        </span>
+        <span class="text-[11px] px-2 py-0.5 rounded-full ${x.tipe === 'Siswa' ? 'bg-sky-50 text-sky-700' : 'bg-violet-50 text-violet-700'}">${x.tipe}</span>
+      </a>`).join('') || '<p class="px-4 py-4 text-sm text-slate-400">Tidak ada yang cocok.</p>';
+    tampilkan();
+  }
+
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    const q = input.value;
+    if (!q.trim()) { tutup(); return; }
+    timer = setTimeout(async () => { await ambilDataCari_(); render(input.value); }, 180);
+  });
+  input.addEventListener('focus', () => { if (input.value.trim()) { ambilDataCari_().then(() => render(input.value)); } });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const q = input.value.trim();
+      if (!q) return;
+      ambilDataCari_().then(() => {
+        const x = _cacheCari.find(y => y.kode.toLowerCase() === q.toLowerCase()) ||
+                  _cacheCari.find(y => y.nama.toLowerCase().includes(q.toLowerCase()) || y.kode.toLowerCase().includes(q.toLowerCase()));
+        if (x) location.href = x.href;
+        else render(q);
+      });
+    }
+    if (e.key === 'Escape') { tutup(); input.blur(); }
+  });
+  input.addEventListener('blur', () => setTimeout(tutup, 180));
+  document.addEventListener('click', (e) => { if (!pembungkus.contains(e.target)) tutup(); });
+}
+
+// Halaman daftar membaca ?cari=... agar hasil pencarian langsung terisi
+function isiPencarianDariUrl_() {
+  const cari = new URLSearchParams(location.search).get('cari');
+  const kolom = document.getElementById('cari');
+  if (cari && kolom) kolom.value = cari;
 }

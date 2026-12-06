@@ -9,7 +9,7 @@
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="../js/tw-config.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&icon_names=accent,accepted,add,admin,alpa,aman,appinstalled,appsensi_keluar,appsensi_pasang_tolak,appsensi_sesi,aside,assessment,attach_file,avatar,awal,bar,beforeend,beforeinstallprompt,body,bottom,button,calendar_month,calendar_today,camera,canvas,cari,center,change,check_circle,checkin,checkout,chevron_left,chevron_right,class,click,close,cloud_upload,contextmenu,copy,danger,dashboard,delete,description,div,doughnut,download,dragend,edit,email,error,event_note,expand_more,fab,fact_check,fingerprint,fixed,flex,form,full,gesturechange,gestureend,gesturestart,gps,group,group_add,guru,hadir,hapus,headline,hidden,hint,history,home,how_to_reg,index,info,input,install_mobile,izin,jumlah,kelas,keluar,key,keydown,label,laporan,load,location_on,location_searching,lock,login,logout,lokasi,long,menu,mode,my_location,nama,navy,nis,notifications,null,numeric,password,pengaturan,person,person_off,peta,pratinjau,primary,print,refresh,region,role,sakit,salam,sandi,save,schedule,school,script,search,section,semua,short,sick,sine,siswa,smooth,space_dashboard,span,splash,start,style,submit,success,tabel,tailwindcss,tanggal,text,textarea,toleransi,top,touchend,touchmove,touchstart,undefined,upload,user,username,verified_user,video,visibility,visibility_off,visible,wght,wheel&display=block" rel="stylesheet">
   <link href="../css/style.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="../js/config.js"></script>
@@ -129,7 +129,7 @@
 
   <script>
     const profil = wajibLogin(['admin']);
-    adminShell('dashboard', { topbar: false, profilSlot: '#profil-slot' });
+    adminShell('dashboard', { topbar: false, profilSlot: '#profil-slot', cariSlot: '#cari' });
     document.getElementById('btn-lonceng').addEventListener('click', () => document.getElementById('tabel-izin').scrollIntoView({ behavior: 'smooth', block: 'start' }));
 
     const TZ = 'Asia/Jakarta';
@@ -262,7 +262,6 @@
       tampilkanToast(res.message, res.success ? 'success' : 'error');
       if (res.success) muat();
     });
-    document.getElementById('cari').addEventListener('input', renderTabelIzin);
 
     if (profil) { sapaan(); muat(); }
   </script>
