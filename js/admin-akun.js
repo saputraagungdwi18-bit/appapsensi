@@ -62,11 +62,16 @@ function konfirmasiHapus(judul, pesan, labelOk) {
 
 // Akun baru dibuat (gaya gambar 4): nama, ID login, sandi sementara. Bisa diunduh CSV.
 function tampilkanAkunBaru(judul, daftar, catatan) {
-  const baris = daftar.map(d => `
+  const baris = daftar.map((d, i) => `
     <tr class="border-t border-light-border">
       <td class="px-2 py-2 font-label text-label-lg">${esc(d.nama)}</td>
       <td class="px-2 py-2 tabular-nums">${esc(d.idLogin)}</td>
-      <td class="px-2 py-2 font-mono font-medium">${esc(d.sandi)}</td>
+      <td class="px-2 py-2">
+        <div class="flex items-center gap-2">
+          <span class="select-all font-mono font-medium text-[15px]">${esc(d.sandi)}</span>
+          <button type="button" data-salin="${i}" class="h-7 px-2 rounded-md border border-light-border text-xs font-medium text-primary hover:bg-light-surface">Salin</button>
+        </div>
+      </td>
     </tr>`).join('');
   const box = bukaBox_(`
     <div class="flex items-center justify-between mb-gutter-md">
@@ -89,6 +94,19 @@ function tampilkanAkunBaru(judul, daftar, catatan) {
       <button type="button" data-csv class="h-10 px-gutter-md rounded-md border border-light-border font-label text-label-lg">Unduh CSV</button>
       <button type="button" data-tutup class="h-10 px-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg">Selesai</button>
     </div>`);
+  box.classList.add('select-text');
+  box.querySelectorAll('[data-salin]').forEach(b => b.addEventListener('click', async () => {
+    const teks = daftar[Number(b.dataset.salin)].sandi;
+    let ok = false;
+    try { await navigator.clipboard.writeText(teks); ok = true; } catch (e) {
+      const area = document.createElement('textarea');
+      area.value = teks; area.style.position = 'fixed'; area.style.opacity = '0';
+      document.body.appendChild(area); area.select();
+      ok = document.execCommand('copy'); area.remove();
+    }
+    b.textContent = ok ? 'Tersalin' : 'Gagal';
+    setTimeout(() => { b.textContent = 'Salin'; }, 1500);
+  }));
   box.querySelector('[data-csv]').addEventListener('click', () => {
     unduhCSV('akun-baru.csv', [['Nama', 'ID Login', 'Sandi Sementara']].concat(daftar.map(d => [d.nama, d.idLogin, d.sandi])));
   });

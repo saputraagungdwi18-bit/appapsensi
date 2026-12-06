@@ -16,6 +16,18 @@ const FACE = {
   _siap: null
 };
 
+// Library face-api dimuat hanya saat dibutuhkan (hemat waktu buka halaman lain)
+function muatLibFace_() {
+  if (window.faceapi) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js';
+    sc.onload = resolve;
+    sc.onerror = () => reject(new Error('Gagal memuat library pengenalan wajah. Periksa koneksi.'));
+    document.head.appendChild(sc);
+  });
+}
+
 // Muat ketiga model sekali saja per halaman.
 // Sebelum memuat, setiap file manifest dicek dulu agar pesan error menunjuk
 // URL yang sebenarnya gagal (bukan sekadar "Failed to fetch").
@@ -41,6 +53,7 @@ function muatModelWajah(pathModel) {
     return Promise.reject(new Error('Halaman dibuka dari file lokal (file://). Buka lewat GitHub Pages (https://) atau server lokal.'));
   }
   FACE._siap = (async () => {
+    await muatLibFace_();
     await cekFileModel_(base, 'tiny_face_detector_model-weights_manifest.json');
     await cekFileModel_(base, 'face_landmark_68_model-weights_manifest.json');
     await cekFileModel_(base, 'face_recognition_model-weights_manifest.json');

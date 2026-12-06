@@ -15,12 +15,13 @@ if ('serviceWorker' in navigator) {
 const Sesi = {
   KEY: 'appsensi_sesi',
   simpan(token, profil) {
+    cacheBersih_();
     localStorage.setItem(this.KEY, JSON.stringify({ token, profil, waktu: Date.now() }));
   },
   ambil() {
     try { return JSON.parse(localStorage.getItem(this.KEY) || 'null'); } catch (e) { return null; }
   },
-  hapus() { localStorage.removeItem(this.KEY); },
+  hapus() { cacheBersih_(); localStorage.removeItem(this.KEY); },
   token() { const s = this.ambil(); return s ? s.token : null; },
   profil() { const s = this.ambil(); return s ? s.profil : null; }
 };
@@ -41,18 +42,39 @@ function pathKeLogin_() {
   return (dalamSubfolder ? '../' : './') + 'index.html';
 }
 
-const _inflight = {};
-let _writeEpoch = 0;
+// Cache data baca (15 detik) di sessionStorage agar pindah halaman terasa instan.
+// Dibersihkan otomatis saat ada data yang diubah, saat login, dan saat keluar.
+const TTL_BACA = 15000;
+const CACHE_PREFIX = 'api_cache_';
+const POLA_BACA = /^(auth\.me|siswa\.list|lokasi\.list|guru\.list|absensi\.today|absensi\.history|absensi\.live|izin\.list|izin\.saya|laporan\.|pengaturan\.get)/;
+
+function cacheAmbil_(k) {
+  try {
+    const r = JSON.parse(sessionStorage.getItem(CACHE_PREFIX + k) || 'null');
+    if (r && Date.now() - r.waktu < TTL_BACA) return r.hasil;
+  } catch (e) { /* abaikan */ }
+  return null;
+}
+function cacheSimpan_(k, hasil) {
+  try { sessionStorage.setItem(CACHE_PREFIX + k, JSON.stringify({ waktu: Date.now(), hasil })); } catch (e) { /* penuh */ }
+}
+function cacheBersih_() {
+  try {
+    Object.keys(sessionStorage).filter(x => x.indexOf(CACHE_PREFIX) === 0).forEach(x => sessionStorage.removeItem(x));
+  } catch (e) { /* abaikan */ }
+}
 
 async function api(action, data) {
-  const isRead = /^(auth\.me|siswa\.list|lokasi\.list|absensi\.today|absensi\.history|absensi\.live|izin\.list|laporan\.)/.test(action);
-  if (!isRead) { _writeEpoch++; return apiRun_(action, data); }
-  const k = _writeEpoch + '|' + action + '|' + JSON.stringify(data || {});
-  if (_inflight[k]) return _inflight[k];
-  const p = apiRun_(action, data);
-  _inflight[k] = p;
-  p.finally(() => { delete _inflight[k]; });
-  return p;
+  if (!POLA_BACA.test(action)) {
+    cacheBersih_();          // data berubah: buang cache baca
+    return apiRun_(action, data);
+  }
+  const k = action + '|' + JSON.stringify(data || {});
+  const ada = cacheAmbil_(k);
+  if (ada) return ada;
+  const hasil = await apiRun_(action, data);
+  if (hasil.success) cacheSimpan_(k, hasil);
+  return hasil;
 }
 
 async function apiRun_(action, data) {

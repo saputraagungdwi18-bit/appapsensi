@@ -1,191 +1,377 @@
 <!DOCTYPE html><html lang="id"><head>
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>Laporan Kehadiran — APPSENSI</title>
+  <title>Laporan Data Absensi — APPSENSI</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="../js/tw-config.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <link href="../css/style.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/admin-akun.js"></script>
   <script src="../js/admin-shell.js"></script>
 </head>
-<body class="bg-[#f5f6fa] text-slate-700 font-body antialiased">
+<body class="bg-[#f2f6fc] text-slate-700 font-body antialiased">
   <div class="min-h-screen flex">
     <aside></aside>
     <div class="flex-1 min-w-0">
-      <header class="bg-white border-b border-slate-200 px-5 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-3 no-print">
+      <!-- Judul & breadcrumb -->
+      <header class="px-5 lg:px-8 pt-6 pb-4 no-print">
         <div class="flex items-center gap-3">
           <button id="btn-menu" type="button" aria-label="Buka menu" class="lg:hidden w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600"><span class="material-symbols-outlined">menu</span></button>
           <div>
-            <h1 class="text-xl font-bold text-slate-800">Laporan Kehadiran</h1>
-            <p class="text-sm text-slate-400">Status Hadir, Telat, Izin, Sakit, dan Alpa per siswa.</p>
+            <p class="text-sm text-blue-600">Laporan &amp; Absensi <span class="text-slate-400">›</span> <span class="text-slate-500">Data Absensi</span></p>
+            <h1 class="text-2xl font-bold text-slate-800 mt-1">Laporan Data Absensi</h1>
           </div>
-        </div>
-        <div class="flex gap-2">
-          <button id="btn-excel" type="button" class="h-10 px-4 rounded-xl border border-slate-200 bg-white text-sm font-medium flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">table</span>Export Excel</button>
-          <button id="btn-cetak" type="button" class="h-10 px-4 rounded-xl bg-gradient-to-r from-[#6d5efc] to-[#8f7bf8] text-white text-sm font-semibold flex items-center gap-2 shadow-md shadow-indigo-500/25"><span class="material-symbols-outlined text-[18px]">print</span>Cetak</button>
         </div>
       </header>
 
-      <main class="p-5 lg:p-8 flex flex-col gap-6">
-        <section class="bg-white rounded-2xl shadow-sm p-5 flex flex-wrap items-end gap-3 no-print">
-          <label class="flex flex-col gap-1"><span class="text-xs font-medium text-slate-500">Dari</span><input id="f-dari" type="date" class="h-10 px-3 rounded-xl border border-slate-200 bg-slate-50"></label>
-          <label class="flex flex-col gap-1"><span class="text-xs font-medium text-slate-500">Sampai</span><input id="f-sampai" type="date" class="h-10 px-3 rounded-xl border border-slate-200 bg-slate-50"></label>
-          <label class="flex flex-col gap-1"><span class="text-xs font-medium text-slate-500">Kelas</span>
-            <select id="f-kelas" class="h-10 px-3 pr-8 rounded-xl border border-slate-200 bg-slate-50 min-w-[160px]"><option value="">Semua kelas</option></select>
+      <main class="px-5 lg:px-8 pb-10 flex flex-col gap-5">
+        <!-- Bar filter -->
+        <section class="bg-white rounded-xl shadow-sm p-4 flex flex-wrap items-center gap-3 no-print">
+          <label class="flex items-center gap-2 h-10 px-3 rounded-lg border border-slate-200 bg-white text-sm">
+            <span class="material-symbols-outlined text-[18px] text-slate-400">calendar_today</span>
+            <input id="f-dari" type="date" class="outline-none bg-transparent text-sm">
+            <span class="text-slate-400">s/d</span>
+            <input id="f-sampai" type="date" class="outline-none bg-transparent text-sm">
           </label>
-          <button id="btn-terapkan" type="button" class="h-10 px-5 rounded-xl bg-slate-800 text-white text-sm font-semibold">Terapkan</button>
+          <select id="f-kelas" class="h-10 px-3 pr-8 rounded-lg border border-slate-200 bg-white text-sm min-w-[170px]"><option value="">Semua Kelas</option></select>
+          <button id="btn-terapkan" type="button" class="h-10 px-4 rounded-lg bg-blue-600 text-white text-sm font-semibold">Terapkan</button>
+          <div class="flex-1"></div>
+          <div class="relative">
+            <input id="cari" autocomplete="off" placeholder="Cari nama / NIS" class="h-10 w-64 pl-10 pr-3 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-slate-400">search</span>
+          </div>
+          <button id="btn-excel" type="button" class="h-10 px-4 rounded-lg border border-blue-600 text-blue-600 bg-white text-sm font-semibold flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">download</span>Export Excel</button>
+          <button id="btn-cetak" type="button" class="h-10 px-4 rounded-lg bg-slate-800 text-white text-sm font-semibold flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">print</span>Cetak</button>
         </section>
 
-        <section class="grid grid-cols-2 xl:grid-cols-5 gap-4 no-print">
-          <article class="bg-white rounded-2xl shadow-sm p-5"><p class="text-xs text-slate-400">Hadir</p><p id="r-hadir" class="text-2xl font-bold tabular-nums text-emerald-600">0</p></article>
-          <article class="bg-white rounded-2xl shadow-sm p-5"><p class="text-xs text-slate-400">Telat</p><p id="r-telat" class="text-2xl font-bold tabular-nums text-orange-500">0</p></article>
-          <article class="bg-white rounded-2xl shadow-sm p-5"><p class="text-xs text-slate-400">Izin</p><p id="r-izin" class="text-2xl font-bold tabular-nums text-amber-600">0</p></article>
-          <article class="bg-white rounded-2xl shadow-sm p-5"><p class="text-xs text-slate-400">Sakit</p><p id="r-sakit" class="text-2xl font-bold tabular-nums text-sky-600">0</p></article>
-          <article class="bg-white rounded-2xl shadow-sm p-5"><p class="text-xs text-slate-400">Alpa</p><p id="r-alpa" class="text-2xl font-bold tabular-nums text-red-600">0</p></article>
+        <!-- Info -->
+        <div class="bg-blue-50 border border-blue-100 rounded-lg px-4 py-3 text-sm text-blue-700 flex items-center gap-2 no-print">
+          <span class="material-symbols-outlined text-[18px]">info</span>
+          <span>Status dihitung dari batas jam masuk dan pulang di menu <b>Jam Kehadiran</b>. Pilih rentang tanggal untuk melihat data lebih lama.</span>
+        </div>
+
+        <!-- Ringkasan & tabel: tampilan data -->
+        <section id="view-data" class="bg-white rounded-xl shadow-sm p-6 flex flex-col gap-5">
+          <div class="flex items-baseline gap-2">
+            <h2 class="font-semibold text-slate-800">Status Kehadiran Siswa</h2>
+            <span id="label-periode" class="text-sm text-slate-400"></span>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 bg-slate-50 rounded-lg p-4" id="ringkasan-kartu"></div>
+
+          <div class="overflow-x-auto rounded-lg border border-slate-100">
+            <table class="w-full text-left text-sm min-w-[860px]">
+              <thead class="bg-slate-50 text-xs text-slate-500 uppercase tracking-wide">
+                <tr>
+                  <th class="px-4 py-3 font-semibold">Tanggal</th>
+                  <th class="px-4 py-3 font-semibold">Nama Siswa</th>
+                  <th class="px-4 py-3 font-semibold">Kelas</th>
+                  <th class="px-4 py-3 font-semibold">Status</th>
+                  <th class="px-4 py-3 font-semibold">Jam Masuk</th>
+                  <th class="px-4 py-3 font-semibold">Jam Pulang</th>
+                  <th class="px-4 py-3 font-semibold text-right no-print">Action</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-data"></tbody>
+            </table>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-4 text-sm text-slate-500 no-print">
+            <label class="flex items-center gap-2">Rows per page:
+              <select id="per-halaman" class="h-8 px-2 rounded-md border border-slate-200 bg-white">
+                <option value="5">5</option><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option>
+              </select>
+            </label>
+            <span id="info-halaman">—</span>
+            <button id="hal-sebelum" type="button" class="w-8 h-8 rounded-md border border-slate-200 hover:bg-slate-50 disabled:opacity-40"><span class="material-symbols-outlined text-[18px]">chevron_left</span></button>
+            <button id="hal-sesudah" type="button" class="w-8 h-8 rounded-md border border-slate-200 hover:bg-slate-50 disabled:opacity-40"><span class="material-symbols-outlined text-[18px]">chevron_right</span></button>
+          </div>
         </section>
 
-        <section class="grid grid-cols-1 xl:grid-cols-3 gap-6 no-print">
-          <article class="xl:col-span-2 bg-white rounded-2xl shadow-sm p-6">
+        <!-- Grafik -->
+        <section class="grid grid-cols-1 xl:grid-cols-3 gap-5 no-print">
+          <article class="xl:col-span-2 bg-white rounded-xl shadow-sm p-6">
             <h2 class="font-semibold text-slate-800 mb-4">Kehadiran per Hari</h2>
             <div class="h-64"><canvas id="chart-bar"></canvas></div>
           </article>
-          <article class="bg-white rounded-2xl shadow-sm p-6">
+          <article class="bg-white rounded-xl shadow-sm p-6">
             <h2 class="font-semibold text-slate-800 mb-4">Proporsi Status</h2>
             <div class="h-64"><canvas id="chart-donut"></canvas></div>
           </article>
-        </section>
-
-        <section class="bg-white rounded-2xl shadow-sm overflow-x-auto no-print">
-          <table class="w-full text-left min-w-[760px]">
-            <thead class="bg-slate-50"><tr class="text-xs uppercase tracking-wider text-slate-400">
-              <th class="px-5 py-3 font-semibold">Tanggal</th><th class="px-5 py-3 font-semibold">NIS</th><th class="px-5 py-3 font-semibold">Nama</th>
-              <th class="px-5 py-3 font-semibold">Jam Masuk</th><th class="px-5 py-3 font-semibold">Jam Pulang</th><th class="px-5 py-3 font-semibold">Status</th>
-            </tr></thead>
-            <tbody id="tbody-laporan" class="text-sm"></tbody>
-          </table>
         </section>
       </main>
     </div>
   </div>
 
-  <!-- Area yang dicetak: grafik sebagai gambar + tabel lengkap -->
+  <!-- Dialog detail -->
+  <div id="modal-detail" class="hidden fixed inset-0 bg-slate-900/40 z-50 items-center justify-center p-5 no-print">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-semibold text-slate-800">Detail Kehadiran</h3>
+        <button id="detail-tutup" type="button" class="text-slate-400 hover:text-slate-600"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <dl id="detail-isi" class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm"></dl>
+    </div>
+  </div>
+
+  <!-- Area cetak -->
   <div id="area-cetak" class="hidden">
-    <h1 class="cetak-judul">LAPORAN KEHADIRAN SISWA</h1>
+    <h1 class="cetak-judul">LAPORAN DATA ABSENSI SISWA</h1>
     <p id="cetak-info" class="cetak-info"></p>
+    <p id="cetak-ringkas" class="cetak-ringkas"></p>
     <div class="cetak-grafik">
-      <div><img id="cetak-bar" alt="Grafik kehadiran per hari"><p>Kehadiran per hari</p></div>
+      <div><img id="cetak-bar" alt="Kehadiran per hari"><p>Kehadiran per hari</p></div>
       <div><img id="cetak-donut" alt="Proporsi status"><p>Proporsi status</p></div>
     </div>
-    <p id="cetak-ringkas" class="cetak-ringkas"></p>
-    <table class="cetak-tabel">
-      <thead><tr><th>TANGGAL</th><th>NIS</th><th>NAMA</th><th>JAM MASUK</th><th>JAM PULANG</th><th>STATUS</th></tr></thead>
-      <tbody id="cetak-body"></tbody>
-    </table>
+    <div id="cetak-konten"></div>
   </div>
 
   <script>
     const profil = wajibLogin(['admin', 'guru']);
     adminShell('laporan');
 
-    let chartBar = null, chartDonut = null, baris = [], ringkasan = null;
-    const WARNA_STATUS = {
-      Hadir: 'bg-emerald-50 text-emerald-700', Telat: 'bg-orange-50 text-orange-700',
-      Izin: 'bg-amber-50 text-amber-700', Sakit: 'bg-sky-50 text-sky-700', Alpa: 'bg-red-50 text-red-600'
+    const TZ = 'Asia/Jakarta';
+    // Warna status: sama dengan kartu ringkasan
+    const STATUS = {
+      Hadir:  { nama: 'Hadir',         warna: '#3b82f6', tint: 'bg-blue-50' },
+      Telat:  { nama: 'Terlambat',     warna: '#a855f7', tint: 'bg-purple-50' },
+      Alpa:   { nama: 'Tidak Masuk',   warna: '#ef4444', tint: 'bg-red-50' },
+      Izin:   { nama: 'Izin',          warna: '#f59e0b', tint: 'bg-amber-50' },
+      Sakit:  { nama: 'Sakit',         warna: '#10b981', tint: 'bg-emerald-50' }
     };
+    const KODE = { Hadir: 'H', Telat: 'T', Izin: 'I', Sakit: 'S', Alpa: 'A' };
+
+    let chartBar = null, chartDonut = null, baris = [], ringkasan = null, tren = [], siswaSemua = [];
+    let halaman = 1, perHalaman = 10;
 
     const filterSaatIni = () => ({
       dari: document.getElementById('f-dari').value,
       sampai: document.getElementById('f-sampai').value,
       kelas: document.getElementById('f-kelas').value
     });
-    const jam = t => String(t || '').slice(0, 5) || '-';
+    const hariIni = () => new Date().toLocaleDateString('sv-SE', { timeZone: TZ });
+    const dariHariKe = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('sv-SE', { timeZone: TZ }); };
+    const jam = t => String(t || '').slice(0, 5);
+    const menit = t => { const p = String(t || '').split(':').map(Number); return p.length >= 2 ? p[0] * 60 + p[1] : null; };
+    const hariMinggu = t => { const d = new Date(t + 'T00:00:00Z').getUTCDay(); return d === 0 || d === 6; };
+    const label = t => t.slice(8) + '/' + t.slice(5, 7);
+    const namaHari = t => new Date(t + 'T00:00:00+07:00').toLocaleDateString('id-ID', { weekday: 'short', timeZone: TZ });
+    const tglPanjang = t => new Date(t + 'T00:00:00+07:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ });
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
     function teksStatus(r) {
-      if (r.status === 'Telat') return 'Telat ' + (r.menitTelat || 0) + ' menit';
-      return r.status;
+      if (r.status === 'Telat') return 'Terlambat ' + (r.menitTelat || 0) + ' menit';
+      return STATUS[r.status] ? STATUS[r.status].nama : r.status;
     }
-    function teksJamPulang(r) {
+    function teksPulang(r) {
       if (!r.jamPulang) return '-';
-      return jam(r.jamPulang) + (r.menitPulangAwal ? ' (awal ' + r.menitPulangAwal + ' mnt)' : '');
+      return jam(r.jamPulang) + (r.menitPulangAwal ? ' (pulang awal ' + r.menitPulangAwal + ' mnt)' : '');
     }
 
+    // ---- Ambil data -------------------------------------------------
     async function muat() {
       const filter = filterSaatIni();
       const [ringkasRes, rowsRes] = await Promise.all([api('laporan.summary', filter), api('laporan.rows', filter)]);
       if (!ringkasRes.success) { tampilkanToast(ringkasRes.message, 'error'); return; }
       ringkasan = ringkasRes.data.ringkasan;
+      tren = ringkasRes.data.tren;
+      baris = rowsRes.success ? rowsRes.data.riwayat : [];
+      halaman = 1;
+      renderRingkasan();
+      renderTabel();
+      renderGrafik();
+      document.getElementById('label-periode').textContent = periodeTeks(filter);
+    }
+    function periodeTeks(f) {
+      const dari = f.dari || (baris.length ? baris.map(b => b.tanggal).sort()[0] : dariHariKe(30));
+      const sampai = f.sampai || hariIni();
+      return '(' + tglPanjang(dari) + ' — ' + tglPanjang(sampai) + ')';
+    }
 
-      ['hadir', 'telat', 'izin', 'sakit', 'alpa'].forEach(k => {
-        document.getElementById('r-' + k).textContent = ringkasan[k] || 0;
-      });
+    // ---- Kartu ringkasan (gaya referensi) ------------------------------
+    // Setiap kartu: jumlah kejadian (hari) + jumlah siswa yang berbeda
+    function renderRingkasan() {
+      const siswaUnik = fn => new Set(baris.filter(fn).map(b => String(b.nis))).size;
+      const kartu = [
+        ['Hadir', ringkasan.hadir, STATUS.Hadir.warna, b => b.status === 'Hadir'],
+        ['Tidak Masuk', ringkasan.alpa, STATUS.Alpa.warna, b => b.status === 'Alpa'],
+        ['Pulang Awal', baris.filter(b => b.menitPulangAwal > 0).length, '#94a3b8', b => b.menitPulangAwal > 0],
+        ['Terlambat', ringkasan.telat, STATUS.Telat.warna, b => b.status === 'Telat'],
+        ['Izin', ringkasan.izin, STATUS.Izin.warna, b => b.status === 'Izin'],
+        ['Sakit', ringkasan.sakit, STATUS.Sakit.warna, b => b.status === 'Sakit']
+      ];
+      document.getElementById('ringkasan-kartu').innerHTML = kartu.map(([nama, n, warna, fn]) => {
+        const siswa = siswaUnik(fn);
+        return `
+        <div class="flex flex-col gap-1 min-w-0">
+          <div class="flex items-center gap-2 text-sm text-slate-600"><span class="w-3 h-3 rounded-sm shrink-0" style="background:${warna}"></span>${nama}</div>
+          <p class="text-2xl font-bold text-slate-800 tabular-nums">${n || 0}</p>
+          <p class="text-xs text-slate-400">${n || 0} kejadian dari ${siswa} siswa</p>
+        </div>`;
+      }).join('');
+    }
 
-      const tren = ringkasRes.data.tren;
+    // ---- Tabel data dengan pencarian & halaman -------------------------
+    function daftarTersaring() {
+      const kata = document.getElementById('cari').value.trim().toLowerCase();
+      return baris
+        .filter(b => !kata || String(b.nama || '').toLowerCase().includes(kata) || String(b.nis).includes(kata))
+        .sort((a, b) => b.tanggal.localeCompare(a.tanggal) || String(a.nama).localeCompare(String(b.nama), 'id'));
+    }
+    function kelasDari(nis) { const s = siswaSemua.find(x => String(x.nis) === String(nis)); return s ? (s.kelas || '-') : '-'; }
+
+    function renderTabel() {
+      const semua = daftarTersaring();
+      const total = semua.length;
+      const halamanMaks = Math.max(1, Math.ceil(total / perHalaman));
+      if (halaman > halamanMaks) halaman = halamanMaks;
+      const awal = (halaman - 1) * perHalaman;
+      const potongan = semua.slice(awal, awal + perHalaman);
+
+      document.getElementById('tbody-data').innerHTML = potongan.map(b => {
+        const st = STATUS[b.status] || { warna: '#94a3b8', tint: 'bg-slate-50' };
+        const hadirPulang = b.jamPulang ? '' : '';
+        return `
+          <tr class="border-t border-slate-100 hover:bg-slate-50/60">
+            <td class="px-4 py-3 tabular-nums text-slate-600 whitespace-nowrap">${esc(b.tanggal)}</td>
+            <td class="px-4 py-3"><p class="font-medium text-slate-800">${esc(b.nama)}</p><p class="text-xs text-slate-400 tabular-nums">${esc(b.nis)}</p></td>
+            <td class="px-4 py-3 text-slate-600">${esc(kelasDari(b.nis))}</td>
+            <td class="px-4 py-3"><span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full" style="background:${st.warna}"></span>${esc(teksStatus(b))}</span></td>
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2">
+                <span class="w-1 h-8 rounded-full" style="background:${st.warna}"></span>
+                <span class="px-3 py-1.5 rounded-md ${st.tint} tabular-nums text-slate-700">${b.jamMasuk ? esc(jam(b.jamMasuk)) : '-'}</span>
+              </div>
+            </td>
+            <td class="px-4 py-3 tabular-nums text-slate-600">${esc(teksPulang(b))}</td>
+            <td class="px-4 py-3 text-right no-print">
+              <button type="button" data-detail="${esc(b.nis)}|${esc(b.tanggal)}" class="h-8 px-3 rounded-md border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50">Detail</button>
+            </td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="7" class="px-4 py-10 text-center text-slate-400">Tidak ada data pada rentang ini.</td></tr>';
+
+      document.getElementById('info-halaman').textContent = total
+        ? (awal + 1) + '-' + Math.min(awal + perHalaman, total) + ' dari ' + total
+        : '0 data';
+      document.getElementById('hal-sebelum').disabled = halaman <= 1;
+      document.getElementById('hal-sesudah').disabled = halaman >= halamanMaks;
+    }
+
+    document.getElementById('tbody-data').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-detail]');
+      if (!btn) return;
+      const [nis, tgl] = btn.dataset.detail.split('|');
+      const r = baris.find(b => String(b.nis) === nis && b.tanggal === tgl);
+      if (!r) return;
+      const isi = [
+        ['Nama', r.nama], ['NIS', r.nis], ['Kelas', kelasDari(r.nis)], ['Tanggal', tglPanjang(r.tanggal)],
+        ['Status', teksStatus(r)], ['Jam Masuk', jam(r.jamMasuk) || '-'], ['Jam Pulang', jam(r.jamPulang) || '-'],
+        ['Menit Terlambat', r.menitTelat ? r.menitTelat + ' menit' : '0'],
+        ['Pulang Awal', r.menitPulangAwal ? r.menitPulangAwal + ' menit' : '0']
+      ];
+      document.getElementById('detail-isi').innerHTML = isi.map(([k, v]) =>
+        `<dt class="text-slate-400">${k}</dt><dd class="font-medium text-slate-800">${esc(v)}</dd>`).join('');
+      const m = document.getElementById('modal-detail');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    });
+    document.getElementById('detail-tutup').addEventListener('click', () => {
+      const m = document.getElementById('modal-detail'); m.classList.add('hidden'); m.classList.remove('flex');
+    });
+
+    // ---- Grafik -------------------------------------------------------
+    // Nilai di atas setiap batang agar mudah dibaca
+    const nilaiDiatas = {
+      id: 'nilaiDiatas',
+      afterDatasetsDraw(chart) {
+        const ctx = chart.ctx;
+        chart.data.datasets.forEach((ds, i) => {
+          if (!chart.isDatasetVisible(i)) return;
+          chart.getDatasetMeta(i).data.forEach((bar, j) => {
+            const v = ds.data[j];
+            if (!v) return;
+            ctx.save();
+            ctx.fillStyle = '#334155';
+            ctx.font = '600 11px Inter, Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(v, bar.x, bar.y - 3);
+            ctx.restore();
+          });
+        });
+      }
+    };
+
+    function renderGrafik() {
+      const label = tren.map(t => t.tanggal.slice(8) + '/' + t.tanggal.slice(5, 7) + '/' + t.tanggal.slice(0, 4));
       if (chartBar) chartBar.destroy();
       chartBar = new Chart(document.getElementById('chart-bar'), {
         type: 'bar',
+        plugins: [nilaiDiatas],
         data: {
-          labels: tren.map(t => t.tanggal.slice(8) + '/' + t.tanggal.slice(5, 7)),
+          labels: label,
           datasets: [
-            { label: 'Hadir', data: tren.map(t => t.hadir), backgroundColor: '#10b981', stack: 'a' },
-            { label: 'Telat', data: tren.map(t => t.telat), backgroundColor: '#f97316', stack: 'a' },
-            { label: 'Izin', data: tren.map(t => t.izin), backgroundColor: '#f59e0b', stack: 'a' },
-            { label: 'Sakit', data: tren.map(t => t.sakit), backgroundColor: '#0ea5e9', stack: 'a' },
-            { label: 'Alpa', data: tren.map(t => t.alpa), backgroundColor: '#ef4444', stack: 'a' }
+            { label: 'Hadir', data: tren.map(t => t.hadir), backgroundColor: '#3b82f6', borderRadius: 4, maxBarThickness: 28 },
+            { label: 'Terlambat', data: tren.map(t => t.telat), backgroundColor: '#a855f7', borderRadius: 4, maxBarThickness: 28 },
+            { label: 'Izin', data: tren.map(t => t.izin), backgroundColor: '#f59e0b', borderRadius: 4, maxBarThickness: 28 },
+            { label: 'Sakit', data: tren.map(t => t.sakit), backgroundColor: '#10b981', borderRadius: 4, maxBarThickness: 28 },
+            { label: 'Tidak Masuk', data: tren.map(t => t.alpa), backgroundColor: '#ef4444', borderRadius: 4, maxBarThickness: 28 }
           ]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } },
-          scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } } }
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: { duration: 400 },
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, usePointStyle: true } },
+            tooltip: { callbacks: { footer: items => 'Total: ' + items.reduce((n, it) => n + it.parsed.y, 0) + ' siswa' } } },
+          scales: { x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f1f5f9' } } }
+        }
       });
-
       if (chartDonut) chartDonut.destroy();
       chartDonut = new Chart(document.getElementById('chart-donut'), {
         type: 'doughnut',
         data: {
-          labels: ['Hadir', 'Telat', 'Izin', 'Sakit', 'Alpa'],
+          labels: ['Hadir', 'Terlambat', 'Izin', 'Sakit', 'Tidak Masuk'],
           datasets: [{ data: [ringkasan.hadir, ringkasan.telat, ringkasan.izin, ringkasan.sakit, ringkasan.alpa],
-            backgroundColor: ['#10b981', '#f97316', '#f59e0b', '#0ea5e9', '#ef4444'], borderWidth: 0 }]
+            backgroundColor: ['#3b82f6', '#a855f7', '#f59e0b', '#10b981', '#ef4444'], borderWidth: 0 }]
         },
-        options: { maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom' } } }
+        options: { maintainAspectRatio: false, cutout: '65%', animation: { duration: 400 }, plugins: { legend: { position: 'bottom' } } }
       });
-
-      baris = rowsRes.success ? rowsRes.data.riwayat : [];
-      renderTabel();
     }
 
-    function renderTabel() {
-      document.getElementById('tbody-laporan').innerHTML = baris.map(b => `
-        <tr class="border-t border-slate-100">
-          <td class="px-5 py-3 tabular-nums">${esc(b.tanggal)}</td>
-          <td class="px-5 py-3 tabular-nums">${esc(b.nis)}</td>
-          <td class="px-5 py-3 font-medium text-slate-800">${esc(b.nama)}</td>
-          <td class="px-5 py-3 tabular-nums">${esc(jam(b.jamMasuk))}</td>
-          <td class="px-5 py-3 tabular-nums">${esc(teksJamPulang(b))}</td>
-          <td class="px-5 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-medium ${WARNA_STATUS[b.status] || 'bg-slate-100 text-slate-600'}">${esc(teksStatus(b))}</span></td>
-        </tr>`).join('') || '<tr><td colspan="6" class="px-5 py-10 text-center text-slate-400">Tidak ada data pada rentang ini.</td></tr>';
+    const KODE_CETAK = { Hadir: 'H (Hadir)', Telat: 'T (Terlambat)', Izin: 'I (Izin)', Sakit: 'S (Sakit)', Alpa: 'A (Tidak Masuk)' };
+    function kodeStatus(b) { return KODE_CETAK[b.status] || b.status; }
+    function ketCetak(b) {
+      const bagian = [];
+      if (b.status === 'Telat') bagian.push('Terlambat ' + (b.menitTelat || 0) + ' menit');
+      if (b.menitPulangAwal) bagian.push('Pulang awal ' + b.menitPulangAwal + ' menit');
+      if ((b.status === 'Izin' || b.status === 'Sakit') && b.keterangan) bagian.push(b.keterangan);
+      if (b.status === 'Alpa') bagian.push('Tidak hadir tanpa keterangan');
+      return bagian.join('; ');
     }
 
-    // Cetak: siapkan area cetak (grafik sebagai gambar + tabel), lalu buka dialog cetak
-    function gambarSiap(img) {
-      return new Promise(resolve => { img.onload = resolve; img.onerror = resolve; });
-    }
+    function gambarSiap(img) { return new Promise(resolve => { img.onload = resolve; img.onerror = resolve; }); }
     async function cetak() {
       if (!chartBar || !chartDonut) { tampilkanToast('Data belum siap dicetak.', 'error'); return; }
       const f = filterSaatIni();
-      const kelasTeks = f.kelas || 'Semua kelas';
       document.getElementById('cetak-info').textContent =
-        'Periode: ' + (f.dari || 'awal') + ' s/d ' + (f.sampai || 'hari ini') + '  •  Kelas: ' + kelasTeks;
+        'Periode: ' + (f.dari || 'awal') + ' s/d ' + (f.sampai || hariIni()) + '   •   Kelas: ' + (f.kelas || 'Semua kelas') +
+        '   •   Dicetak: ' + hariIni();
       document.getElementById('cetak-ringkas').textContent =
-        'Hadir ' + ringkasan.hadir + '  |  Telat ' + ringkasan.telat + '  |  Izin ' + ringkasan.izin +
-        '  |  Sakit ' + ringkasan.sakit + '  |  Alpa ' + ringkasan.alpa;
-      document.getElementById('cetak-body').innerHTML = baris.map(b => `
-        <tr><td>${esc(b.tanggal)}</td><td>${esc(b.nis)}</td><td>${esc(b.nama)}</td>
-        <td>${esc(jam(b.jamMasuk))}</td><td>${esc(teksJamPulang(b))}</td><td>${esc(teksStatus(b))}</td></tr>`).join('')
-        || '<tr><td colspan="6">Tidak ada data.</td></tr>';
+        'Hadir ' + ringkasan.hadir + '  |  Terlambat ' + ringkasan.telat + '  |  Izin ' + ringkasan.izin +
+        '  |  Sakit ' + ringkasan.sakit + '  |  Tidak Masuk ' + ringkasan.alpa;
+
+      const semua = daftarTersaring().slice().sort((x, y) => x.tanggal.localeCompare(y.tanggal) || String(x.nama).localeCompare(String(y.nama), 'id'));
+      const konten = '<table class="cetak-tabel"><thead><tr><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>' +
+        semua.map(b => `<tr><td>${esc(b.tanggal)}</td><td>${esc(b.nis)}</td><td class="kiri">${esc(b.nama)}</td><td>${esc(jam(b.jamMasuk) || '-')}</td><td>${esc(jam(b.jamPulang) || '-')}</td><td>${esc(kodeStatus(b))}</td><td class="kiri">${esc(ketCetak(b))}</td></tr>`).join('') +
+        '</tbody></table>';
+      document.getElementById('cetak-konten').innerHTML = konten;
 
       const bar = document.getElementById('cetak-bar');
       const donut = document.getElementById('cetak-donut');
@@ -195,32 +381,49 @@
       window.print();
     }
 
-    function unduhExcel() {
-      const data = baris.map(b => ({
-        Tanggal: b.tanggal, NIS: b.nis, Nama: b.nama, 'Jam Masuk': jam(b.jamMasuk),
-        'Jam Pulang': teksJamPulang(b), Status: teksStatus(b)
+    function muatXlsx_() {
+      if (window.XLSX) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+        sc.onload = resolve; sc.onerror = () => reject(new Error('Gagal memuat library Excel.'));
+        document.head.appendChild(sc);
+      });
+    }
+    async function unduhExcel() {
+      try { await muatXlsx_(); } catch (e) { tampilkanToast(e.message, 'error'); return; }
+      const data = daftarTersaring().map(b => ({
+        Tanggal: b.tanggal, NIS: b.nis, Nama: b.nama, Kelas: kelasDari(b.nis),
+        'Jam Masuk': jam(b.jamMasuk) || '-', 'Jam Pulang': teksPulang(b), Status: teksStatus(b)
       }));
-      const ws = XLSX.utils.json_to_sheet(data);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Laporan');
-      XLSX.writeFile(wb, 'Laporan_Kehadiran_APPSENSI.xlsx');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data), 'Data Absensi');
+      XLSX.writeFile(wb, 'Data_Absensi_APPSENSI.xlsx');
     }
 
-    async function isiDaftarKelas() {
+    // ---- Kelas & inisialisasi -------------------------------------------
+    async function muatSiswa() {
       const res = await api('siswa.list', {});
       if (!res.success) return;
+      siswaSemua = res.data;
       const kelas = [...new Set(res.data.map(s => s.kelas).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
       const pilihan = document.getElementById('f-kelas');
       const nilai = pilihan.value;
-      pilihan.innerHTML = '<option value="">Semua kelas</option>' + kelas.map(k => '<option value="' + esc(k) + '">' + esc(k) + '</option>').join('');
+      pilihan.innerHTML = '<option value="">Semua Kelas</option>' + kelas.map(k => '<option value="' + esc(k) + '">' + esc(k) + '</option>').join('');
       pilihan.value = nilai;
     }
 
     document.getElementById('btn-terapkan').addEventListener('click', muat);
     document.getElementById('f-kelas').addEventListener('change', muat);
-    document.getElementById('btn-excel').addEventListener('click', unduhExcel);
-    document.getElementById('btn-cetak').addEventListener('click', cetak);
-    document.getElementById('btn-logout')?.addEventListener('click', () => aksiKeluar());
-    if (profil) { isiDaftarKelas(); muat(); }
+    document.getElementById('cari').addEventListener('input', () => { halaman = 1; renderTabel(); });
+    document.getElementById('per-halaman').addEventListener('change', (e) => { perHalaman = Number(e.target.value); halaman = 1; renderTabel(); });
+    document.getElementById('hal-sebelum').addEventListener('click', () => { halaman--; renderTabel(); });
+    document.getElementById('hal-sesudah').addEventListener('click', () => { halaman++; renderTabel(); });
+    document.getElementById('btn-excel').addEventListener('click', () => unduhExcel());
+    document.getElementById('btn-cetak').addEventListener('click', async () => {
+      try { await cetak(); }
+      catch (e) { tampilkanToast('Gagal mencetak: ' + e.message, 'error'); }
+    });
+    if (profil) { muatSiswa().then(muat); }
   </script>
 </body></html>
