@@ -46,7 +46,7 @@
     indikator.style.transform = 'translate(-50%,' + (tarik - 40) + 'px)';
   }, { passive: true });
   document.addEventListener('touchend', () => {
-    if (sedangTarik && jarak * 0.5 >= 70) {
+    if (sedangTarik && jarak * 0.5 >= 50) {
       indikator.querySelector('span').style.animation = 'putar .8s linear infinite';
       setTimeout(() => location.reload(), 350);
     } else {

@@ -39,7 +39,7 @@ function kerangkaShell(grup, subjudul, aktif, opsi) {
 
   // Susunan induk: satu baris, tanpa padding bawah bekas navigasi bawah
   const induk = aside.parentElement;
-  if (induk) { induk.className = 'min-h-screen flex'; }
+  if (induk) { induk.className = 'min-h-screen flex overflow-x-clip'; }
 
   // ---- Sidebar ----------------------------------------------------------
   aside.id = 'sidebar-admin';
