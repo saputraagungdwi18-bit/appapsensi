@@ -163,7 +163,17 @@ function unduhCSV(namaFile, baris) {
   a.href = url; a.download = namaFile; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-// Parser CSV sederhana (mendukung tanda kutip dan pemisah koma atau titik koma)
+// Parser CSV (mendukung tanda kutip, pemisah koma/titik koma).
+// Header dikenali dari kata kunci, jadi "USERNAME ATAU NIS", "NAMA LENGKAP", dst. tetap terbaca.
+function kunciKolom(h) {
+  const l = String(h).toLowerCase().replace(/\s+/g, '');
+  if (l.indexOf('user') > -1 || l.indexOf('nis') > -1 || l.indexOf('nip') > -1) return 'username';
+  if (l.indexOf('nama') > -1) return 'nama';
+  if (l.indexOf('kelas') > -1) return 'kelas';
+  if (l.indexOf('email') > -1) return 'email';
+  if (l.indexOf('pass') > -1 || l.indexOf('sandi') > -1) return 'password';
+  return l;
+}
 function parseCSV(teks) {
   const baris = teks.replace(/\r/g, '').split('\n').filter(l => l.trim() !== '');
   const pecah = l => {
@@ -185,10 +195,10 @@ function parseCSV(teks) {
   };
   const rows = baris.map(pecah);
   if (rows.length < 2) return [];
-  const header = rows[0].map(h => h.toLowerCase().replace(/\s+/g, ''));
+  const kunci = rows[0].map(kunciKolom);
   return rows.slice(1).map(r => {
     const o = {};
-    header.forEach((h, i) => o[h] = r[i] || '');
+    kunci.forEach((k, i) => o[k] = r[i] || '');
     return o;
   });
 }

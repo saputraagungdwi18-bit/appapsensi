@@ -101,6 +101,8 @@
       <label class="flex flex-col gap-1"><span class="font-label text-label-lg">Nama Lengkap <span class="text-danger">*</span></span><input id="f-nama" required class="h-10 px-3 rounded-md border border-light-border bg-light-surface"></label>
       <div class="grid grid-cols-2 gap-gutter-md">
         <label class="flex flex-col gap-1"><span class="font-label text-label-lg">NIS <span class="text-danger">*</span></span><input id="f-nis" required class="h-10 px-3 rounded-md border border-light-border bg-light-surface tabular-nums"></label>
+        <label class="flex flex-col gap-1"><span class="font-label text-label-lg">Username login <span class="text-danger">*</span></span><input id="f-username" required autocomplete="off" placeholder="Default = NIS" class="h-10 px-3 rounded-md border border-light-border bg-light-surface tabular-nums"></label>
+        <label class="flex flex-col gap-1"><span class="font-label text-label-lg" id="label-sandi-siswa">Kata sandi</span><input id="f-password" type="password" autocomplete="new-password" placeholder="Kosongkan = NIS" class="h-10 px-3 rounded-md border border-light-border bg-light-surface"></label>
         <label class="flex flex-col gap-1"><span class="font-label text-label-lg">Angkatan</span><input id="f-angkatan" type="number" min="2000" max="2100" class="h-10 px-3 rounded-md border border-light-border bg-light-surface tabular-nums"></label>
       </div>
       <label class="flex flex-col gap-1"><span class="flex justify-between font-label text-label-lg">Email <span class="font-label text-label-md text-light-on-surface-muted font-normal">Opsional</span></span><input id="f-email" type="email" class="h-10 px-3 rounded-md border border-light-border bg-light-surface"></label>
@@ -229,6 +231,12 @@
       }
     });
 
+    document.getElementById('f-nis').addEventListener('input', () => {
+      const u = document.getElementById('f-username');
+      if (!nisEdit && (!u.dataset.manual || u.value === '')) u.value = document.getElementById('f-nis').value.trim();
+    });
+    document.getElementById('f-username').addEventListener('input', (e) => { e.target.dataset.manual = '1'; });
+
     function bukaForm(s) {
       nisEdit = s ? String(s.nis) : null;
       descriptorBaru = null;
@@ -242,6 +250,11 @@
       document.getElementById('f-nama').value = s ? s.nama : '';
       document.getElementById('f-nis').value = s ? String(s.nis) : '';
       document.getElementById('f-nis').disabled = !!s;
+      document.getElementById('f-username').value = s ? (s.username || String(s.nis)) : '';
+      document.getElementById('f-username').dataset.manual = s ? '1' : '';
+      document.getElementById('f-password').value = '';
+      document.getElementById('label-sandi-siswa').textContent = s ? 'Ganti kata sandi (opsional)' : 'Kata sandi';
+      document.getElementById('f-password').placeholder = s ? 'Kosongkan jika tidak diubah' : 'Kosongkan = NIS';
       document.getElementById('f-email').value = s ? (s.email || '') : '';
       document.getElementById('f-kelas').value = s ? s.kelas : '';
       document.getElementById('info-sandi').classList.toggle('hidden', !!s);
@@ -271,6 +284,8 @@
       e.preventDefault();
       const res = await api('siswa.save', {
         nis: nisEdit || document.getElementById('f-nis').value.trim(),
+        username: document.getElementById('f-username').value.trim(),
+        password: document.getElementById('f-password').value,
         nama: document.getElementById('f-nama').value.trim(),
         kelas: document.getElementById('f-kelas').value.trim(),
         email: document.getElementById('f-email').value.trim(),
@@ -293,7 +308,7 @@
 
     // ---- Unduh template, impor & ekspor CSV --------------------------
     document.getElementById('btn-template').addEventListener('click', () => {
-      unduhCSV('template-siswa.csv', [['nis', 'nama', 'kelas', 'email'], ['20260418', 'Contoh Nama', 'XI IPA 2', 'contoh@sekolah.sch.id']]);
+      unduhCSV('template-siswa.csv', [['USERNAME ATAU NIS', 'NAMA LENGKAP', 'KELAS', 'EMAIL', 'PASSWORD ATAU KATA SANDI'], ['20260418', 'Contoh Nama', 'XI IPA 2', 'contoh@sekolah.sch.id', '20260418']]);
     });
     document.getElementById('btn-ekspor').addEventListener('click', () => {
       unduhCSV('data-siswa.csv', [['NIS', 'Nama', 'Kelas', 'Email', 'Status']].concat(
@@ -309,9 +324,10 @@
       tampilkanToast('Mengimpor ' + baris.length + ' data…', 'info');
       const akunBaru = []; let gagal = [];
       for (const b of baris) {
-        const res = await api('siswa.save', { nis: b.nis, nama: b.nama, kelas: b.kelas, email: b.email || '', aktif: true });
+        const nis = b.username || b.nis || '';
+        const res = await api('siswa.save', { nis, username: nis, password: b.password || '', nama: b.nama, kelas: b.kelas, email: b.email || '', aktif: true });
         if (res.success && res.data.sandiSementara) akunBaru.push({ nama: res.data.nama, idLogin: res.data.idLogin, sandi: res.data.sandiSementara });
-        else if (!res.success) gagal.push((b.nis || '?') + ': ' + res.message);
+        else if (!res.success) gagal.push((nis || '?') + ': ' + res.message);
       }
       muat(true);
       if (akunBaru.length) tampilkanAkunBaru('Impor selesai', akunBaru,

@@ -98,7 +98,8 @@
         <button type="button" data-tutup-form class="text-light-on-surface-muted text-[20px]">✕</button>
       </div>
       <label class="flex flex-col gap-1"><span class="font-label text-label-lg">Nama Lengkap <span class="text-danger">*</span></span><input id="f-nama" required class="h-10 px-3 rounded-md border border-light-border bg-light-surface"></label>
-      <label class="flex flex-col gap-1"><span class="font-label text-label-lg">ID Login (username) <span class="text-danger">*</span></span><input id="f-username" required pattern="[a-z0-9._\-]{3,30}" placeholder="contoh: siti.rahma" class="h-10 px-3 rounded-md border border-light-border bg-light-surface"></label>
+      <label class="flex flex-col gap-1"><span class="font-label text-label-lg">NIP / Username <span class="text-danger">*</span></span><input id="f-username" required autocomplete="off" placeholder="contoh: 198701012010011001" class="h-10 px-3 rounded-md border border-light-border bg-light-surface tabular-nums"></label>
+      <label class="flex flex-col gap-1"><span class="font-label text-label-lg" id="label-sandi-guru">Kata sandi</span><input id="f-password" type="password" autocomplete="new-password" placeholder="Kosongkan = NIP" class="h-10 px-3 rounded-md border border-light-border bg-light-surface"></label>
       <label class="flex flex-col gap-1"><span class="font-label text-label-lg">Kelas Binaan <span class="text-danger">*</span></span><input id="f-kelas" required placeholder="harus sama dengan kelas di data siswa" class="h-10 px-3 rounded-md border border-light-border bg-light-surface"></label>
       <label id="baris-aktif" class="hidden items-center justify-between"><span class="font-label text-label-lg">Akun Aktif</span><input id="f-aktif" type="checkbox" checked class="w-5 h-5 accent-primary"></label>
       <div id="info-sandi" class="flex gap-2 font-label text-label-md text-light-on-surface-muted"><span class="material-symbols-outlined text-[16px]">info</span><span>Kata sandi sementara dibuat otomatis dan ditampilkan sekali setelah disimpan.</span></div>
@@ -169,7 +170,10 @@
       document.getElementById('judul-form').textContent = g ? 'Edit Guru' : 'Tambah Guru';
       document.getElementById('f-nama').value = g ? g.nama : '';
       document.getElementById('f-username').value = g ? g.username : '';
-      document.getElementById('f-username').disabled = !!g;
+      document.getElementById('f-username').disabled = false;
+      document.getElementById('f-password').value = '';
+      document.getElementById('label-sandi-guru').textContent = g ? 'Ganti kata sandi (opsional)' : 'Kata sandi';
+      document.getElementById('f-password').placeholder = g ? 'Kosongkan jika tidak diubah' : 'Kosongkan = NIP';
       document.getElementById('f-kelas').value = g ? g.kelas : '';
       document.getElementById('f-aktif').checked = g ? !!g.aktif : true;
       document.getElementById('baris-aktif').classList.toggle('hidden', !g);
@@ -183,6 +187,7 @@
       m.classList.add('hidden'); m.classList.remove('flex');
       document.getElementById('form').reset();
       document.getElementById('f-username').disabled = false;
+      usernameEdit = null;
     }
     document.getElementById('btn-tambah').addEventListener('click', () => bukaForm(null));
     document.querySelectorAll('[data-tutup-form]').forEach(b => b.addEventListener('click', tutupForm));
@@ -190,7 +195,9 @@
     document.getElementById('form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const res = await api('guru.save', {
-        username: usernameEdit || document.getElementById('f-username').value.trim(),
+        username: document.getElementById('f-username').value.trim(),
+        idAsal: usernameEdit || '',
+        password: document.getElementById('f-password').value,
         nama: document.getElementById('f-nama').value.trim(),
         kelas: document.getElementById('f-kelas').value.trim(),
         aktif: document.getElementById('f-aktif').checked
@@ -207,7 +214,7 @@
     });
 
     document.getElementById('btn-template').addEventListener('click', () => {
-      unduhCSV('template-guru.csv', [['username', 'nama', 'kelas'], ['siti.rahma', 'Siti Rahma', 'XI IPA 2']]);
+      unduhCSV('template-guru.csv', [['USERNAME ATAU NIP', 'NAMA LENGKAP', 'KELAS BINAAN', 'PASSWORD ATAU KATA SANDI'], ['198701012010011001', 'Siti Rahma', 'XI IPA 2', '198701012010011001']]);
     });
     document.getElementById('btn-ekspor').addEventListener('click', () => {
       unduhCSV('data-guru.csv', [['ID Login', 'Nama', 'Kelas Binaan', 'Status']].concat(
@@ -223,7 +230,7 @@
       tampilkanToast('Mengimpor ' + baris.length + ' data…', 'info');
       const akunBaru = []; const gagal = [];
       for (const b of baris) {
-        const res = await api('guru.save', { username: b.username, nama: b.nama, kelas: b.kelas, aktif: true });
+        const res = await api('guru.save', { username: b.username, password: b.password || '', nama: b.nama, kelas: b.kelas, aktif: true });
         if (res.success && res.data.sandiSementara) akunBaru.push({ nama: res.data.nama, idLogin: res.data.idLogin, sandi: res.data.sandiSementara });
         else if (!res.success) gagal.push((b.username || '?') + ': ' + res.message);
       }
