@@ -30,7 +30,7 @@
   document.addEventListener('DOMContentLoaded', () => document.body.appendChild(indikator));
 
   let mulaiY = null, jarak = 0, sedangTarik = false;
-  const adaLayarMelayang = () => !!document.querySelector('.fixed.inset-0:not(.hidden)');
+  const adaLayarMelayang = () => !!document.querySelector('.fixed.inset-0:not(.hidden):not(.pointer-events-none)');
   document.addEventListener('touchstart', (e) => {
     if (e.touches.length !== 1 || adaLayarMelayang()) { mulaiY = null; return; }
     const atas = (document.scrollingElement || document.documentElement).scrollTop <= 0;

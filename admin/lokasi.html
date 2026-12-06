@@ -13,14 +13,13 @@
   <script src="../js/api.js"></script>
   <script src="../js/admin-akun.js"></script>
   <script src="../js/admin-shell.js"></script>
-  <style>#peta { height: 100%; min-height: 440px; border-radius: 0.75rem; } .leaflet-container { font-family: Inter, Arial, sans-serif; }</style>
+  <style>#peta { height: 100%; min-height: 440px; border-radius: 0.75rem; position: relative; z-index: 0; isolation: isolate; } .leaflet-container { font-family: Inter, Arial, sans-serif; }</style>
 </head>
 <body class="bg-[#f5f6fa] text-slate-700 font-body antialiased">
   <div class="min-h-screen flex">
     <aside></aside>
     <div class="flex-1 min-w-0">
       <header class="bg-white border-b border-slate-200 px-5 lg:px-8 py-5 flex items-center gap-3">
-        <button id="btn-menu" type="button" aria-label="Buka menu" class="lg:hidden w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600"><span class="material-symbols-outlined">menu</span></button>
         <div>
           <h1 class="text-xl font-bold text-slate-800">Lokasi &amp; Radius Geofencing</h1>
           <p class="text-sm text-slate-400">Tentukan titik sekolah dan radius absensi. Klik peta atau geser penanda untuk memindahkan titik.</p>

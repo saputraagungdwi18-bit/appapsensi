@@ -24,7 +24,6 @@
       <!-- Judul & breadcrumb -->
       <header class="px-5 lg:px-8 pt-6 pb-4 no-print">
         <div class="flex items-center gap-3">
-          <button id="btn-menu" type="button" aria-label="Buka menu" class="lg:hidden w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600"><span class="material-symbols-outlined">menu</span></button>
           <div>
             <p class="text-sm text-blue-600">Laporan &amp; Absensi <span class="text-slate-400">›</span> <span class="text-slate-500">Data Absensi</span></p>
             <h1 class="text-2xl font-bold text-slate-800 mt-1">Laporan Data Absensi</h1>
@@ -34,22 +33,22 @@
 
       <main class="px-5 lg:px-8 pb-10 flex flex-col gap-5">
         <!-- Bar filter -->
-        <section class="bg-white rounded-xl shadow-sm p-4 flex flex-wrap items-center gap-3 no-print">
-          <label class="flex items-center gap-2 h-10 px-3 rounded-lg border border-slate-200 bg-white text-sm">
+        <section class="bg-white rounded-xl shadow-sm p-4 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center no-print">
+          <label class="flex items-center gap-2 h-10 px-3 rounded-lg border border-slate-200 bg-white text-sm min-w-0">
             <span class="material-symbols-outlined text-[18px] text-slate-400">calendar_today</span>
-            <input id="f-dari" type="date" class="outline-none bg-transparent text-sm">
+            <input id="f-dari" type="date" class="min-w-0 flex-1 sm:flex-none outline-none bg-transparent text-sm">
             <span class="text-slate-400">s/d</span>
-            <input id="f-sampai" type="date" class="outline-none bg-transparent text-sm">
+            <input id="f-sampai" type="date" class="min-w-0 flex-1 sm:flex-none outline-none bg-transparent text-sm">
           </label>
-          <select id="f-kelas" class="h-10 px-3 pr-8 rounded-lg border border-slate-200 bg-white text-sm min-w-[170px]"><option value="">Semua Kelas</option></select>
-          <button id="btn-terapkan" type="button" class="h-10 px-4 rounded-lg bg-blue-600 text-white text-sm font-semibold">Terapkan</button>
-          <div class="flex-1"></div>
-          <div class="relative">
-            <input id="cari" autocomplete="off" placeholder="Cari nama / NIS" class="h-10 w-64 pl-10 pr-3 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
+          <select id="f-kelas" class="h-10 w-full sm:w-auto px-3 pr-8 rounded-lg border border-slate-200 bg-white text-sm sm:min-w-[170px]"><option value="">Semua Kelas</option></select>
+          <button id="btn-terapkan" type="button" class="h-10 w-full sm:w-auto px-4 rounded-lg bg-blue-600 text-white text-sm font-semibold">Terapkan</button>
+          <div class="hidden sm:block flex-1"></div>
+          <div class="relative w-full sm:w-auto">
+            <input id="cari" autocomplete="off" placeholder="Cari nama / NIS" class="h-10 w-full sm:w-64 pl-10 pr-3 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-slate-400">search</span>
           </div>
-          <button id="btn-excel" type="button" class="h-10 px-4 rounded-lg border border-blue-600 text-blue-600 bg-white text-sm font-semibold flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">download</span>Export Excel</button>
-          <button id="btn-cetak" type="button" class="h-10 px-4 rounded-lg bg-slate-800 text-white text-sm font-semibold flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">print</span>Cetak</button>
+          <button id="btn-excel" type="button" class="h-10 w-full sm:w-auto px-4 rounded-lg border border-blue-600 text-blue-600 bg-white text-sm font-semibold flex items-center justify-center gap-2"><span class="material-symbols-outlined text-[18px]">download</span>Export Excel</button>
+          <button id="btn-cetak" type="button" class="h-10 w-full sm:w-auto px-4 rounded-lg bg-slate-800 text-white text-sm font-semibold flex items-center justify-center gap-2"><span class="material-symbols-outlined text-[18px]">print</span>Cetak</button>
         </section>
 
         <!-- Info -->

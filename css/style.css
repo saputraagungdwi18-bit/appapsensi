@@ -73,3 +73,6 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
   .cetak-grafik img { width: 100%; height: auto; }
   .cetak-grafik p { font-size: 9pt; text-align: center; }
 }
+
+/* MOBILE-NO-HSCROLL: halaman tidak bisa digeser ke samping */
+html, body { max-width: 100%; overflow-x: hidden; }
