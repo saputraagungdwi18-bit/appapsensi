@@ -13,148 +13,214 @@
   <script src="../js/api.js"></script>
   <script src="../js/admin-akun.js"></script>
   <script src="../js/admin-shell.js"></script>
-  <style>.admin-nav-active{background-color:rgba(79,70,229,.15);border-left:3px solid #4F46E5;}</style>
-
-  <link rel="manifest" href="../manifest.json">
-  <meta name="theme-color" content="#4F46E5">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="APPSENSI">
-  <link rel="apple-touch-icon" href="../assets/icon-192.png">
-  <script src="../js/app-native.js"></script>
 </head>
-<body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="min-h-screen flex flex-col lg:flex-row ">
-    <aside class="hidden lg:flex w-60 shrink-0 min-h-screen bg-navy text-on-navy flex-col justify-between py-gutter-lg no-print">
-      <div class="flex flex-col gap-gutter-xl">
-        <div class="flex items-center gap-gutter-sm px-gutter-lg">
-          <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">verified_user</span></div>
-          <div class="flex flex-col"><span class="font-headline text-headline-sm text-on-navy">APPSENSI</span><span class="font-label text-label-md text-navy-muted">Admin &amp; TU</span></div>
+<body class="bg-[#f5f6fa] text-slate-700 font-body antialiased">
+  <div class="min-h-screen flex">
+    <aside></aside>
+    <div class="flex-1 min-w-0">
+      <header class="bg-white border-b border-slate-200 px-5 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-3">
+          <button id="btn-menu" type="button" aria-label="Buka menu" class="lg:hidden w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600"><span class="material-symbols-outlined">menu</span></button>
+          <div>
+            <h1 class="text-xl font-bold text-slate-800">Laporan Kehadiran</h1>
+            <p class="text-sm text-slate-400">Status Hadir, Telat, Izin, Sakit, dan Alpa per siswa.</p>
+          </div>
         </div>
-        <nav class="flex flex-col gap-1">
-          <a href="./dashboard.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-navy-muted hover:text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span></a>
-          <a href="./siswa.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-navy-muted hover:text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">group</span><span>Data Siswa</span></a>
-          <a href="./guru.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-navy-muted hover:text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">school</span><span>Data Guru</span></a>
-          <a href="./lokasi.html" class="flex items-center gap-3 px-gutter-lg py-2.5 text-navy-muted hover:text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">location_on</span><span>Lokasi &amp; Radius</span></a>
-          <a href="./laporan.html" class="admin-nav-active flex items-center gap-3 px-gutter-lg py-2.5 text-on-navy font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">assessment</span><span>Laporan</span></a>
-        </nav>
-      </div>
-      <div class="px-gutter-lg pt-gutter-md border-t border-dark-border flex flex-col gap-1">
-        <span id="nama-admin" class="font-label text-label-lg text-on-navy">—</span>
-        <button id="btn-logout" class="text-left font-label text-label-md text-navy-muted hover:text-on-navy">Keluar</button>
-      </div>
-    </aside>
-
-    <div class="flex-1 flex flex-col min-w-0">
-      <header class="h-16 bg-light-background border-b border-light-border px-gutter-xl flex items-center justify-between no-print">
-        <h1 class="font-headline text-headline-md">Laporan Kehadiran</h1>
-        <div class="flex gap-gutter-sm">
-          <button id="btn-export-excel" class="h-10 px-gutter-md rounded-md border border-light-border font-label text-label-lg flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">grid_on</span>Export Excel</button>
-          <button id="btn-export-pdf" class="h-10 px-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>Export PDF</button>
+        <div class="flex gap-2">
+          <button id="btn-excel" type="button" class="h-10 px-4 rounded-xl border border-slate-200 bg-white text-sm font-medium flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">table</span>Export Excel</button>
+          <button id="btn-cetak" type="button" class="h-10 px-4 rounded-xl bg-gradient-to-r from-[#6d5efc] to-[#8f7bf8] text-white text-sm font-semibold flex items-center gap-2 shadow-md shadow-indigo-500/25"><span class="material-symbols-outlined text-[18px]">print</span>Cetak</button>
         </div>
       </header>
 
-      <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-lg">
-        <div class="flex flex-wrap items-end gap-gutter-sm no-print">
-          <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-muted">Dari</span><input id="f-dari" type="date" class="h-10 px-3 rounded border border-light-border"></label>
-          <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-muted">Sampai</span><input id="f-sampai" type="date" class="h-10 px-3 rounded border border-light-border"></label>
-          <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-muted">Kelas</span><select id="f-kelas" class="h-10 pl-3 pr-8 rounded border border-light-border bg-light-background min-w-[160px]"><option value="">Semua kelas</option></select></label>
-          <button id="btn-terapkan" class="h-10 px-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg">Terapkan</button>
-        </div>
-
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
-          <article class="bg-light-background border border-light-border rounded-lg p-gutter-lg card-shadow"><h2 class="font-headline text-headline-sm mb-gutter-md">Ringkasan Harian</h2><canvas id="chart-bar" height="140"></canvas></article>
-          <article class="bg-light-background border border-light-border rounded-lg p-gutter-lg card-shadow"><h2 class="font-headline text-headline-sm mb-gutter-md">Proporsi Status</h2><canvas id="chart-donut" height="140"></canvas></article>
+      <main class="p-5 lg:p-8 flex flex-col gap-6">
+        <section class="bg-white rounded-2xl shadow-sm p-5 flex flex-wrap items-end gap-3 no-print">
+          <label class="flex flex-col gap-1"><span class="text-xs font-medium text-slate-500">Dari</span><input id="f-dari" type="date" class="h-10 px-3 rounded-xl border border-slate-200 bg-slate-50"></label>
+          <label class="flex flex-col gap-1"><span class="text-xs font-medium text-slate-500">Sampai</span><input id="f-sampai" type="date" class="h-10 px-3 rounded-xl border border-slate-200 bg-slate-50"></label>
+          <label class="flex flex-col gap-1"><span class="text-xs font-medium text-slate-500">Kelas</span>
+            <select id="f-kelas" class="h-10 px-3 pr-8 rounded-xl border border-slate-200 bg-slate-50 min-w-[160px]"><option value="">Semua kelas</option></select>
+          </label>
+          <button id="btn-terapkan" type="button" class="h-10 px-5 rounded-xl bg-slate-800 text-white text-sm font-semibold">Terapkan</button>
         </section>
 
-        <section class="bg-light-background border border-light-border rounded-lg card-shadow overflow-hidden overflow-x-auto">
-          <table class="w-full text-left" id="tabel-laporan">
-            <thead class="bg-light-surface sticky top-0"><tr class="font-label text-label-sm uppercase text-light-on-surface-muted">
-              <th class="px-gutter-md py-3">Tanggal</th><th class="px-gutter-md py-3">NIS</th><th class="px-gutter-md py-3">Jam Masuk</th><th class="px-gutter-md py-3">Jam Pulang</th><th class="px-gutter-md py-3">Status</th>
+        <section class="grid grid-cols-2 xl:grid-cols-5 gap-4 no-print">
+          <article class="bg-white rounded-2xl shadow-sm p-5"><p class="text-xs text-slate-400">Hadir</p><p id="r-hadir" class="text-2xl font-bold tabular-nums text-emerald-600">0</p></article>
+          <article class="bg-white rounded-2xl shadow-sm p-5"><p class="text-xs text-slate-400">Telat</p><p id="r-telat" class="text-2xl font-bold tabular-nums text-orange-500">0</p></article>
+          <article class="bg-white rounded-2xl shadow-sm p-5"><p class="text-xs text-slate-400">Izin</p><p id="r-izin" class="text-2xl font-bold tabular-nums text-amber-600">0</p></article>
+          <article class="bg-white rounded-2xl shadow-sm p-5"><p class="text-xs text-slate-400">Sakit</p><p id="r-sakit" class="text-2xl font-bold tabular-nums text-sky-600">0</p></article>
+          <article class="bg-white rounded-2xl shadow-sm p-5"><p class="text-xs text-slate-400">Alpa</p><p id="r-alpa" class="text-2xl font-bold tabular-nums text-red-600">0</p></article>
+        </section>
+
+        <section class="grid grid-cols-1 xl:grid-cols-3 gap-6 no-print">
+          <article class="xl:col-span-2 bg-white rounded-2xl shadow-sm p-6">
+            <h2 class="font-semibold text-slate-800 mb-4">Kehadiran per Hari</h2>
+            <div class="h-64"><canvas id="chart-bar"></canvas></div>
+          </article>
+          <article class="bg-white rounded-2xl shadow-sm p-6">
+            <h2 class="font-semibold text-slate-800 mb-4">Proporsi Status</h2>
+            <div class="h-64"><canvas id="chart-donut"></canvas></div>
+          </article>
+        </section>
+
+        <section class="bg-white rounded-2xl shadow-sm overflow-x-auto no-print">
+          <table class="w-full text-left min-w-[760px]">
+            <thead class="bg-slate-50"><tr class="text-xs uppercase tracking-wider text-slate-400">
+              <th class="px-5 py-3 font-semibold">Tanggal</th><th class="px-5 py-3 font-semibold">NIS</th><th class="px-5 py-3 font-semibold">Nama</th>
+              <th class="px-5 py-3 font-semibold">Jam Masuk</th><th class="px-5 py-3 font-semibold">Jam Pulang</th><th class="px-5 py-3 font-semibold">Status</th>
             </tr></thead>
-            <tbody id="tbody-laporan"><tr><td colspan="5" class="px-gutter-md py-6"><div class="skeleton h-6"></div></td></tr></tbody>
+            <tbody id="tbody-laporan" class="text-sm"></tbody>
           </table>
         </section>
       </main>
     </div>
   </div>
 
+  <!-- Area yang dicetak: grafik sebagai gambar + tabel lengkap -->
+  <div id="area-cetak" class="hidden">
+    <h1 class="cetak-judul">LAPORAN KEHADIRAN SISWA</h1>
+    <p id="cetak-info" class="cetak-info"></p>
+    <div class="cetak-grafik">
+      <div><img id="cetak-bar" alt="Grafik kehadiran per hari"><p>Kehadiran per hari</p></div>
+      <div><img id="cetak-donut" alt="Proporsi status"><p>Proporsi status</p></div>
+    </div>
+    <p id="cetak-ringkas" class="cetak-ringkas"></p>
+    <table class="cetak-tabel">
+      <thead><tr><th>TANGGAL</th><th>NIS</th><th>NAMA</th><th>JAM MASUK</th><th>JAM PULANG</th><th>STATUS</th></tr></thead>
+      <tbody id="cetak-body"></tbody>
+    </table>
+  </div>
+
   <script>
     const profil = wajibLogin(['admin', 'guru']);
     adminShell('laporan');
-    let chartBar, chartDonut, baris = [];
-    const BADGE = { Hadir: 'bg-hadir-bg text-hadir-text', Izin: 'bg-izin-bg text-izin-text', Sakit: 'bg-sakit-bg text-sakit-text', Alpa: 'bg-alpa-bg text-alpa-text' };
 
-    function filterSaatIni() {
-      return { dari: document.getElementById('f-dari').value, sampai: document.getElementById('f-sampai').value, kelas: document.getElementById('f-kelas').value.trim() };
+    let chartBar = null, chartDonut = null, baris = [], ringkasan = null;
+    const WARNA_STATUS = {
+      Hadir: 'bg-emerald-50 text-emerald-700', Telat: 'bg-orange-50 text-orange-700',
+      Izin: 'bg-amber-50 text-amber-700', Sakit: 'bg-sky-50 text-sky-700', Alpa: 'bg-red-50 text-red-600'
+    };
+
+    const filterSaatIni = () => ({
+      dari: document.getElementById('f-dari').value,
+      sampai: document.getElementById('f-sampai').value,
+      kelas: document.getElementById('f-kelas').value
+    });
+    const jam = t => String(t || '').slice(0, 5) || '-';
+    function teksStatus(r) {
+      if (r.status === 'Telat') return 'Telat ' + (r.menitTelat || 0) + ' menit';
+      return r.status;
+    }
+    function teksJamPulang(r) {
+      if (!r.jamPulang) return '-';
+      return jam(r.jamPulang) + (r.menitPulangAwal ? ' (awal ' + r.menitPulangAwal + ' mnt)' : '');
     }
 
     async function muat() {
       const filter = filterSaatIni();
       const [ringkasRes, rowsRes] = await Promise.all([api('laporan.summary', filter), api('laporan.rows', filter)]);
       if (!ringkasRes.success) { tampilkanToast(ringkasRes.message, 'error'); return; }
+      ringkasan = ringkasRes.data.ringkasan;
 
+      ['hadir', 'telat', 'izin', 'sakit', 'alpa'].forEach(k => {
+        document.getElementById('r-' + k).textContent = ringkasan[k] || 0;
+      });
+
+      const tren = ringkasRes.data.tren;
       if (chartBar) chartBar.destroy();
       chartBar = new Chart(document.getElementById('chart-bar'), {
         type: 'bar',
-        data: { labels: ringkasRes.data.tren.map(t => t.tanggal.slice(5)), datasets: [{ label: 'Hadir', data: ringkasRes.data.tren.map(t => t.hadir), backgroundColor: '#4F46E5', borderRadius: 4 }] },
-        options: { plugins: { legend: { display: false } } }
+        data: {
+          labels: tren.map(t => t.tanggal.slice(8) + '/' + t.tanggal.slice(5, 7)),
+          datasets: [
+            { label: 'Hadir', data: tren.map(t => t.hadir), backgroundColor: '#10b981', stack: 'a' },
+            { label: 'Telat', data: tren.map(t => t.telat), backgroundColor: '#f97316', stack: 'a' },
+            { label: 'Izin', data: tren.map(t => t.izin), backgroundColor: '#f59e0b', stack: 'a' },
+            { label: 'Sakit', data: tren.map(t => t.sakit), backgroundColor: '#0ea5e9', stack: 'a' },
+            { label: 'Alpa', data: tren.map(t => t.alpa), backgroundColor: '#ef4444', stack: 'a' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } },
+          scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } } }
       });
+
       if (chartDonut) chartDonut.destroy();
-      const r = ringkasRes.data.ringkasan;
       chartDonut = new Chart(document.getElementById('chart-donut'), {
         type: 'doughnut',
-        data: { labels: ['Hadir', 'Izin', 'Sakit', 'Alpa'], datasets: [{ data: [r.hadir, r.izin, r.sakit, r.alpa], backgroundColor: ['#10B981', '#F59E0B', '#3B82F6', '#DC2626'] }] }
+        data: {
+          labels: ['Hadir', 'Telat', 'Izin', 'Sakit', 'Alpa'],
+          datasets: [{ data: [ringkasan.hadir, ringkasan.telat, ringkasan.izin, ringkasan.sakit, ringkasan.alpa],
+            backgroundColor: ['#10b981', '#f97316', '#f59e0b', '#0ea5e9', '#ef4444'], borderWidth: 0 }]
+        },
+        options: { maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom' } } }
       });
 
       baris = rowsRes.success ? rowsRes.data.riwayat : [];
+      renderTabel();
+    }
+
+    function renderTabel() {
       document.getElementById('tbody-laporan').innerHTML = baris.map(b => `
-        <tr class="border-t border-light-border">
-          <td class="px-gutter-md py-2.5 tabular-nums">${b.tanggal}</td><td class="px-gutter-md py-2.5 tabular-nums">${b.nis}</td>
-          <td class="px-gutter-md py-2.5 tabular-nums">${b.jamMasuk||'-'}</td><td class="px-gutter-md py-2.5 tabular-nums">${b.jamPulang||'-'}</td>
-          <td class="px-gutter-md py-2.5"><span class="px-2.5 py-0.5 rounded-full font-label text-label-md ${BADGE[b.status]||''}">${b.status}</span></td>
-        </tr>`).join('') || '<tr><td colspan="5" class="px-gutter-md py-6 text-center text-light-on-surface-muted">Tidak ada data pada rentang ini.</td></tr>';
+        <tr class="border-t border-slate-100">
+          <td class="px-5 py-3 tabular-nums">${esc(b.tanggal)}</td>
+          <td class="px-5 py-3 tabular-nums">${esc(b.nis)}</td>
+          <td class="px-5 py-3 font-medium text-slate-800">${esc(b.nama)}</td>
+          <td class="px-5 py-3 tabular-nums">${esc(jam(b.jamMasuk))}</td>
+          <td class="px-5 py-3 tabular-nums">${esc(teksJamPulang(b))}</td>
+          <td class="px-5 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-medium ${WARNA_STATUS[b.status] || 'bg-slate-100 text-slate-600'}">${esc(teksStatus(b))}</span></td>
+        </tr>`).join('') || '<tr><td colspan="6" class="px-5 py-10 text-center text-slate-400">Tidak ada data pada rentang ini.</td></tr>';
+    }
+
+    // Cetak: siapkan area cetak (grafik sebagai gambar + tabel), lalu buka dialog cetak
+    function gambarSiap(img) {
+      return new Promise(resolve => { img.onload = resolve; img.onerror = resolve; });
+    }
+    async function cetak() {
+      if (!chartBar || !chartDonut) { tampilkanToast('Data belum siap dicetak.', 'error'); return; }
+      const f = filterSaatIni();
+      const kelasTeks = f.kelas || 'Semua kelas';
+      document.getElementById('cetak-info').textContent =
+        'Periode: ' + (f.dari || 'awal') + ' s/d ' + (f.sampai || 'hari ini') + '  •  Kelas: ' + kelasTeks;
+      document.getElementById('cetak-ringkas').textContent =
+        'Hadir ' + ringkasan.hadir + '  |  Telat ' + ringkasan.telat + '  |  Izin ' + ringkasan.izin +
+        '  |  Sakit ' + ringkasan.sakit + '  |  Alpa ' + ringkasan.alpa;
+      document.getElementById('cetak-body').innerHTML = baris.map(b => `
+        <tr><td>${esc(b.tanggal)}</td><td>${esc(b.nis)}</td><td>${esc(b.nama)}</td>
+        <td>${esc(jam(b.jamMasuk))}</td><td>${esc(teksJamPulang(b))}</td><td>${esc(teksStatus(b))}</td></tr>`).join('')
+        || '<tr><td colspan="6">Tidak ada data.</td></tr>';
+
+      const bar = document.getElementById('cetak-bar');
+      const donut = document.getElementById('cetak-donut');
+      bar.src = chartBar.toBase64Image();
+      donut.src = chartDonut.toBase64Image();
+      await Promise.all([bar.complete ? null : gambarSiap(bar), donut.complete ? null : gambarSiap(donut)]);
+      window.print();
+    }
+
+    function unduhExcel() {
+      const data = baris.map(b => ({
+        Tanggal: b.tanggal, NIS: b.nis, Nama: b.nama, 'Jam Masuk': jam(b.jamMasuk),
+        'Jam Pulang': teksJamPulang(b), Status: teksStatus(b)
+      }));
+      const ws = XLSX.utils.json_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Laporan');
+      XLSX.writeFile(wb, 'Laporan_Kehadiran_APPSENSI.xlsx');
+    }
+
+    async function isiDaftarKelas() {
+      const res = await api('siswa.list', {});
+      if (!res.success) return;
+      const kelas = [...new Set(res.data.map(s => s.kelas).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+      const pilihan = document.getElementById('f-kelas');
+      const nilai = pilihan.value;
+      pilihan.innerHTML = '<option value="">Semua kelas</option>' + kelas.map(k => '<option value="' + esc(k) + '">' + esc(k) + '</option>').join('');
+      pilihan.value = nilai;
     }
 
     document.getElementById('btn-terapkan').addEventListener('click', muat);
     document.getElementById('f-kelas').addEventListener('change', muat);
-
-    // Isi dropdown Kelas dengan daftar kelas yang ada di data siswa
-    async function isiDaftarKelas() {
-      const res = await api('siswa.list', {});
-      if (!res.success) return;
-      const kelas = [...new Set(res.data.map(s => s.kelas).filter(Boolean))].sort();
-      const pilihan = document.getElementById('f-kelas');
-      const terpilih = pilihan.value;
-      pilihan.innerHTML = '<option value="">Semua kelas</option>' + kelas.map(k => '<option value="' + esc(k) + '">' + esc(k) + '</option>').join('');
-      pilihan.value = terpilih;
-    }
-    document.getElementById('btn-export-excel').addEventListener('click', () => {
-      const ws = XLSX.utils.json_to_sheet(baris.map(b => ({ Tanggal: b.tanggal, NIS: b.nis, JamMasuk: b.jamMasuk, JamPulang: b.jamPulang, Status: b.status })));
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Laporan');
-      XLSX.writeFile(wb, 'Laporan_Kehadiran_APPSENSI.xlsx');
-    });
-    document.getElementById('btn-export-pdf').addEventListener('click', () => window.print());
-
-    document.getElementById('btn-logout').addEventListener('click', async () => { aksiKeluar(); });
-    if (profil) { document.getElementById('nama-admin').textContent = profil.nama; isiDaftarKelas(); muat(); }
+    document.getElementById('btn-excel').addEventListener('click', unduhExcel);
+    document.getElementById('btn-cetak').addEventListener('click', cetak);
+    document.getElementById('btn-logout')?.addEventListener('click', () => aksiKeluar());
+    if (profil) { isiDaftarKelas(); muat(); }
   </script>
-
-  <!-- Navigasi bawah untuk HP (sidebar hanya tampil di layar lebar) -->
-<script>
-    // Tandai menu aktif di navigasi bawah sesuai nama file halaman
-    (function () {
-      const halaman = location.pathname.split('/').pop().replace('.html', '');
-      document.querySelectorAll('[data-nav]').forEach(a => {
-        if (a.dataset.nav === halaman) a.classList.add('text-primary');
-      });
-      const keluar = document.getElementById('btn-logout-mobile');
-      if (keluar) keluar.addEventListener('click', async () => {
-        aksiKeluar();
-      });
-    })();
-  </script>
-
 </body></html>

@@ -10,6 +10,7 @@ const ADMIN_GRUP = [
       { id: 'guru', label: 'Data Guru', icon: 'school', href: './guru.html' }] },
   { judul: 'LAYANAN', item: [{ id: 'izin', label: 'Verifikasi Izin', icon: 'fact_check', href: './izin.html' }] },
   { judul: 'PENGATURAN', item: [
+      { id: 'pengaturan', label: 'Jam Kehadiran', icon: 'schedule', href: './pengaturan.html' },
       { id: 'lokasi', label: 'Lokasi & Radius', icon: 'location_on', href: './lokasi.html' },
       { id: 'laporan', label: 'Laporan', icon: 'assessment', href: './laporan.html' }] }
 ];

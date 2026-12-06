@@ -149,7 +149,7 @@
     function renderStatistik() {
       const bulan = riwayat.filter(r => String(r.tanggal).slice(0, 7) === bulanSekarang());
       const hitung = s => bulan.filter(r => r.status === s).length;
-      document.getElementById('st-hadir').textContent = hitung('Hadir');
+      document.getElementById('st-hadir').textContent = hitung('Hadir') + hitung('Telat');
       document.getElementById('st-izin').textContent = hitung('Izin');
       document.getElementById('st-sakit').textContent = hitung('Sakit');
     }

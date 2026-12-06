@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Jam Kehadiran — APPSENSI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../js/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link href="../css/style.css" rel="stylesheet">
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/admin-akun.js"></script>
+  <script src="../js/admin-shell.js"></script>
+</head>
+<body class="bg-[#f5f6fa] text-slate-700 font-body antialiased">
+  <div class="min-h-screen flex">
+    <aside></aside>
+    <div class="flex-1 min-w-0">
+      <header class="bg-white border-b border-slate-200 px-5 lg:px-8 py-5 flex items-center gap-3">
+        <button id="btn-menu" type="button" aria-label="Buka menu" class="lg:hidden w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600"><span class="material-symbols-outlined">menu</span></button>
+        <div>
+          <h1 class="text-xl font-bold text-slate-800">Jam Kehadiran</h1>
+          <p class="text-sm text-slate-400">Batas jam masuk dan pulang. Dipakai untuk menentukan status Hadir, Telat, dan pulang awal.</p>
+        </div>
+      </header>
+
+      <main class="p-5 lg:p-8 grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+        <section class="bg-white rounded-2xl shadow-sm p-6 flex flex-col gap-5">
+          <h2 class="font-semibold text-slate-800">Batas Waktu</h2>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-sm font-medium text-slate-700">Jam masuk</span>
+            <input id="jam-masuk" type="time" required class="h-11 px-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#6d5efc]">
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-sm font-medium text-slate-700">Toleransi keterlambatan (menit)</span>
+            <input id="toleransi" type="number" min="0" max="120" required class="h-11 px-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#6d5efc] tabular-nums">
+            <span class="text-xs text-slate-400">Check-in masih dianggap Hadir selama dalam rentang toleransi.</span>
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-sm font-medium text-slate-700">Jam pulang</span>
+            <input id="jam-pulang" type="time" required class="h-11 px-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#6d5efc]">
+          </label>
+          <button id="btn-simpan" type="button" class="h-11 rounded-xl bg-gradient-to-r from-[#6d5efc] to-[#8f7bf8] text-white font-semibold shadow-md shadow-indigo-500/25">Simpan</button>
+        </section>
+
+        <section class="bg-white rounded-2xl shadow-sm p-6">
+          <h2 class="font-semibold text-slate-800 mb-4">Contoh Penerapan</h2>
+          <div class="flex flex-col gap-4 text-sm">
+            <div class="flex gap-3"><span class="w-2.5 h-2.5 mt-1.5 rounded-full bg-emerald-500 shrink-0"></span><p><b class="text-slate-800">Hadir</b>: check-in sampai <span id="p-tol" class="font-semibold">—</span>.</p></div>
+            <div class="flex gap-3"><span class="w-2.5 h-2.5 mt-1.5 rounded-full bg-orange-500 shrink-0"></span><p><b class="text-slate-800">Telat</b>: check-in setelah <span id="p-tol2" class="font-semibold">—</span>. Menit telat dihitung dari <span id="p-masuk" class="font-semibold">—</span>.</p></div>
+            <div class="flex gap-3"><span class="w-2.5 h-2.5 mt-1.5 rounded-full bg-sky-500 shrink-0"></span><p><b class="text-slate-800">Pulang awal</b>: check-out sebelum <span id="p-pulang" class="font-semibold">—</span>. Selisih menitnya dicatat.</p></div>
+          </div>
+          <p class="mt-5 text-xs text-slate-400">Contoh: jam masuk 07:00 dengan toleransi 10 menit. Check-in 07:25 berarti Telat 25 menit.</p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const profil = wajibLogin(['admin']);
+    adminShell('pengaturan');
+
+    const jamMasuk = document.getElementById('jam-masuk');
+    const tolerans = document.getElementById('toleransi');
+    const jamPulang = document.getElementById('jam-pulang');
+
+    function tambahMenit(hhmm, n) {
+      const [h, m] = hhmm.split(':').map(Number);
+      const total = (h * 60 + m + n) % (24 * 60);
+      return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+    }
+    function perbaruiContoh() {
+      const jm = jamMasuk.value || '--:--';
+      const tol = Number(tolerans.value) || 0;
+      document.getElementById('p-masuk').textContent = jm;
+      document.getElementById('p-tol').textContent = jamMasuk.value ? tambahMenit(jamMasuk.value, tol) : '--:--';
+      document.getElementById('p-tol2').textContent = jamMasuk.value ? tambahMenit(jamMasuk.value, tol) : '--:--';
+      document.getElementById('p-pulang').textContent = jamPulang.value || '--:--';
+    }
+    [jamMasuk, tolerans, jamPulang].forEach(el => el.addEventListener('input', perbaruiContoh));
+
+    async function muat() {
+      const res = await api('pengaturan.get', {});
+      if (!res.success) { tampilkanToast(res.message, 'error'); return; }
+      jamMasuk.value = res.data.JAM_MASUK;
+      tolerans.value = res.data.TOLERANSI_MENIT;
+      jamPulang.value = res.data.JAM_PULANG;
+      perbaruiContoh();
+    }
+
+    document.getElementById('btn-simpan').addEventListener('click', async () => {
+      if (!jamMasuk.value || !jamPulang.value || tolerans.value === '') { tampilkanToast('Lengkapi semua kolom.', 'error'); return; }
+      const res = await api('pengaturan.save', {
+        JAM_MASUK: jamMasuk.value, TOLERANSI_MENIT: tolerans.value, JAM_PULANG: jamPulang.value
+      });
+      tampilkanToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) muat();
+    });
+
+    muat();
+  </script>
+</body></html>
