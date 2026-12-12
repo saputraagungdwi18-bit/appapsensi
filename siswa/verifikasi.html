@@ -25,6 +25,15 @@
   <script src="../js/app-native.js"></script>
 </head>
 <body class="bg-light-background text-light-on-surface font-body antialiased">
+  <!-- Layar mulai: sentuhan ini membuka suara & audio absen -->
+  <div id="layar-mulai" class="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center p-6 text-center">
+    <div class="w-20 h-20 rounded-full bg-indigo-50 flex items-center justify-center">
+      <span class="material-symbols-outlined text-indigo-600" style="font-size:40px">face</span>
+    </div>
+    <h1 class="mt-5 text-xl font-semibold text-slate-800" id="judul-mulai">Verifikasi Check-In</h1>
+    <p class="mt-2 text-sm text-slate-500 max-w-xs">Pastikan GPS aktif, volume HP menyala, dan wajah terlihat jelas. Tekan tombol di bawah untuk memulai.</p>
+    <button id="btn-mulai" type="button" class="mt-8 w-full max-w-xs h-12 rounded-xl bg-indigo-600 text-white font-semibold shadow-lg shadow-indigo-600/30">Mulai Verifikasi</button>
+  </div>
   <div class="min-h-screen flex flex-col max-w-md mx-auto bg-light-background">
     <header class="px-gutter-lg pt-gutter-lg pb-gutter-md border-b border-light-border flex flex-col gap-gutter-md">
       <div class="flex items-center justify-between">
@@ -272,14 +281,13 @@
       const res = await api(mode === 'checkin' ? 'absensi.checkin' : 'absensi.checkout', payload);
 
       if (!res.success) { tampilkanErr(res.message); return; }
-      bunyiBerhasil();
+      tampilkanPopupAbsen(mode, res.data.jam);
       setLangkah(3, 3);
       document.getElementById('jam-sukses').textContent = res.data.jam + ' WIB';
       document.getElementById('pesan-sukses').textContent = res.message;
       tampilkanState('success');
       document.getElementById('btn-lanjut').classList.add('hidden');
       document.getElementById('btn-batal').textContent = 'Kembali ke Beranda';
-      setTimeout(() => { location.href = './beranda.html'; }, 2500); // kembali ke beranda yang menampilkan jam
     }
 
     function tampilkanErr(pesan) {
@@ -293,6 +301,11 @@
     document.getElementById('btn-coba-lagi').addEventListener('click', () => mulaiGPS());
     document.getElementById('btn-batal').addEventListener('click', () => { hentikanKamera(); location.href = './beranda.html'; });
 
-    mulaiGPS();
+    document.getElementById('judul-mulai').textContent = mode === 'checkin' ? 'Verifikasi Check-In' : 'Verifikasi Check-Out';
+    document.getElementById('btn-mulai').addEventListener('click', () => {
+      kunciSuaraSekarang_();                 // sentuhan ini membuka suara & audio
+      document.getElementById('layar-mulai').remove();
+      mulaiGPS();
+    });
   </script>
 </body></html>

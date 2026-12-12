@@ -192,3 +192,104 @@ function bunyiBerhasil() {
   } catch (e) { /* perangkat tanpa audio */ }
   if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
 }
+
+
+// ---- Notifikasi absen berhasil: jendela apung + suara (bahasa Indonesia) -----
+// Suara dari browser (speechSynthesis). Di iOS/Safari suara perlu sentuhan pengguna dulu,
+// karena itu bukaKunciSuara_() dipanggil saat halaman dibuka.
+let _suaraTerbuka = false;
+
+// Lokasi file audio relatif terhadap halaman (halaman siswa berada di subfolder)
+function jalurAudio_(nama) {
+  const dalam = /\/(siswa|guru|admin)\//.test(location.pathname);
+  return (dalam ? '../' : './') + 'assets/audio/' + nama;
+}
+
+// Putar file audio. Resolve true jika berhasil diputar sampai selesai.
+function mainkanAudio_(nama) {
+  return new Promise(resolve => {
+    try {
+      const a = new Audio(jalurAudio_(nama));
+      a.onended = () => resolve(true);
+      a.onerror = () => resolve(false);
+      const p = a.play();
+      if (p && p.catch) p.catch(() => resolve(false));
+    } catch (e) { resolve(false); }
+  });
+}
+function bukaKunciSuara_() {
+  if (_suaraTerbuka || !('speechSynthesis' in window)) return;
+  const buka = () => {
+    try {
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      speechSynthesis.speak(u);
+    } catch (e) { /* abaikan */ }
+    _suaraTerbuka = true;
+    document.removeEventListener('pointerdown', buka);
+  };
+  document.addEventListener('pointerdown', buka);
+}
+
+function ucapkan(teks) {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(teks);
+    u.lang = 'id-ID';
+    u.rate = 1;
+    u.pitch = 1;
+    u.volume = 1;
+    const suara = speechSynthesis.getVoices().find(v => /^id/i.test(v.lang));
+    if (suara) u.voice = suara;
+    speechSynthesis.speak(u);
+  } catch (e) { /* perangkat tanpa suara */ }
+}
+
+function tampilkanPopupAbsen(mode, jam) {
+  const masuk = mode === 'checkin';
+  const judul = masuk ? 'Anda Berhasil Absen Masuk' : 'Anda Berhasil Absen Pulang';
+  const teks = masuk ? 'Anda berhasil absen masuk' : 'Anda berhasil absen pulang';
+
+  const ov = document.createElement('div');
+  ov.className = 'fixed inset-0 z-[90] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-5';
+  ov.innerHTML = `
+    <div class="popup-absen bg-white rounded-3xl shadow-2xl p-7 w-full max-w-xs text-center" role="alertdialog" aria-live="assertive">
+      <div class="w-20 h-20 mx-auto rounded-full bg-emerald-100 flex items-center justify-center">
+        <span class="material-symbols-outlined text-emerald-600" style="font-size:44px">check_circle</span>
+      </div>
+      <h3 class="mt-5 text-lg font-bold text-slate-800">${judul}</h3>
+      <p class="mt-1 text-sm text-slate-500">Pukul ${esc(jam || '--:--')} WIB</p>
+      <button type="button" id="popup-absen-ok" class="mt-6 w-full h-11 rounded-xl bg-gradient-to-r from-[#6d5efc] to-[#8f7bf8] text-white font-semibold">OK</button>
+    </div>`;
+  document.body.appendChild(ov);
+
+  const kembali = () => { location.href = './beranda.html'; };
+  ov.querySelector('#popup-absen-ok').addEventListener('click', kembali);
+  // Nada sukses dari file; jika gagal diputar, pakai nada sintetis.
+  // Lalu kalimat dari file rekaman (assets/audio/absen-masuk.mp3 / absen-pulang.mp3);
+  // jika belum ada, pakai suara bawaan perangkat.
+  mainkanAudio_('absen-berhasil.mp3').then(ok => {
+    if (!ok) bunyiBerhasil();
+    return mainkanAudio_(masuk ? 'absen-masuk.mp3' : 'absen-pulang.mp3');
+  }).then(ok => { if (!ok) ucapkan(teks); });
+  setTimeout(kembali, 4500); // kembali ke beranda otomatis
+}
+
+
+// Dipanggil dari sentuhan pengguna (tombol Mulai): membuka kunci suara kalimat & nada
+function kunciSuaraSekarang_() {
+  try {
+    if ('speechSynthesis' in window) {
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      speechSynthesis.speak(u);
+    }
+  } catch (e) { /* abaikan */ }
+  try {
+    const a = new Audio(jalurAudio_('absen-berhasil.mp3'));
+    a.volume = 0;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) { /* abaikan */ }
+}

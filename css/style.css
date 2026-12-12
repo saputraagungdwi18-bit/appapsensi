@@ -74,3 +74,6 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
   .cetak-grafik p { font-size: 9pt; text-align: center; }
 }
 
+
+@keyframes popup-masuk { from { opacity: 0; transform: scale(.9) translateY(8px); } to { opacity: 1; transform: none; } }
+.popup-absen { animation: popup-masuk .35s cubic-bezier(.2,.8,.2,1); }
