@@ -281,7 +281,20 @@
         lat: lokasi.lat, lng: lokasi.lng, fotoBase64: foto,
         jarakWajah: Number(rataJarak.toFixed(4)), kedip: pelacakKedip.sudahBerkedip()
       };
-      const res = await api(mode === 'checkin' ? 'absensi.checkin' : 'absensi.checkout', payload);
+      let res = await apiBatas(mode === 'checkin' ? 'absensi.checkin' : 'absensi.checkout', payload, 25000);
+
+      // Balasan tidak datang: cek langsung ke server (tanpa cache) apakah absen sudah tercatat
+      if (res.timeout) {
+        setInstruksi('Koneksi lambat, memeriksa status absen…');
+        const cek = await apiRun_('absensi.today', {});
+        const nilai = cek.success && cek.data ? (mode === 'checkin' ? cek.data.jamMasuk : cek.data.jamPulang) : null;
+        if (nilai) {
+          res = { success: true, data: { jam: String(nilai).slice(0, 5) }, message: '' };
+        } else {
+          tampilkanErr('Absen belum terkirim karena koneksi lambat. Silakan tekan Coba Lagi.');
+          return;
+        }
+      }
 
       if (!res.success) { tampilkanErr(res.message); return; }
       tampilkanPopupAbsen(mode, res.data.jam);

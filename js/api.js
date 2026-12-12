@@ -294,3 +294,12 @@ function kunciSuaraSekarang_() {
     if (p && p.catch) p.catch(() => {});
   } catch (e) { /* abaikan */ }
 }
+
+
+// Panggilan API dengan batas waktu: jika server tidak membalas, hasilnya timeout (tidak menggantung)
+function apiBatas(action, data, ms) {
+  return Promise.race([
+    api(action, data),
+    new Promise(resolve => setTimeout(() => resolve({ success: false, timeout: true, message: 'Waktu tunggu habis.' }), ms))
+  ]);
+}
