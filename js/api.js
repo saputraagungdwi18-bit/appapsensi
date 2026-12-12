@@ -252,7 +252,7 @@ function tampilkanPopupAbsen(mode, jam) {
   const teks = masuk ? 'Anda berhasil absen masuk' : 'Anda berhasil absen pulang';
 
   const ov = document.createElement('div');
-  ov.className = 'fixed inset-0 z-[90] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-5';
+  ov.className = 'fixed inset-0 z-[90] bg-slate-900/60 flex items-center justify-center p-5';
   ov.innerHTML = `
     <div class="popup-absen bg-white rounded-3xl shadow-2xl p-7 w-full max-w-xs text-center" role="alertdialog" aria-live="assertive">
       <div class="w-20 h-20 mx-auto rounded-full bg-emerald-100 flex items-center justify-center">
@@ -264,7 +264,8 @@ function tampilkanPopupAbsen(mode, jam) {
     </div>`;
   document.body.appendChild(ov);
 
-  const kembali = () => { location.href = './beranda.html'; };
+  let sudahKembali = false;
+  const kembali = () => { if (sudahKembali) return; sudahKembali = true; location.replace('./beranda.html'); };
   ov.querySelector('#popup-absen-ok').addEventListener('click', kembali);
   // Nada sukses dari file; jika gagal diputar, pakai nada sintetis.
   // Lalu kalimat dari file rekaman (assets/audio/absen-masuk.mp3 / absen-pulang.mp3);
@@ -273,7 +274,7 @@ function tampilkanPopupAbsen(mode, jam) {
     if (!ok) bunyiBerhasil();
     return mainkanAudio_(masuk ? 'absen-masuk.mp3' : 'absen-pulang.mp3');
   }).then(ok => { if (!ok) ucapkan(teks); });
-  setTimeout(kembali, 4500); // kembali ke beranda otomatis
+  setTimeout(kembali, 3500); // kembali ke beranda otomatis
 }
 
 

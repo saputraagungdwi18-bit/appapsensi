@@ -259,6 +259,8 @@
       loopAktif = false;
       if (videoStream) videoStream.getTracks().forEach(t => t.stop());
       videoStream = null;
+      const video = document.getElementById('video');
+      if (video) { video.pause(); video.srcObject = null; }
     }
 
     // Langkah 3: kirim bukti ke backend
@@ -273,6 +275,7 @@
 
       aktifkanTombol(false);
       document.getElementById('btn-lanjut').textContent = 'Memproses…';
+      setInstruksi('Mengirim absensi ke server, mohon tunggu…');
 
       const payload = {
         lat: lokasi.lat, lng: lokasi.lng, fotoBase64: foto,
